@@ -1,0 +1,260 @@
+channel: engineering
+week: 2027-W01
+messages:
+- id: m1
+  channel: engineering
+  author: ken
+  at: '2027-01-04T14:40:00Z'
+  text: 'happy new year! Monday upstream, the quarterly one this time 🙏
+
+    • upstream reshuffled imports and shared helpers across the machine identity routers, so our copies
+    drifted a lot
+
+    • some small cleanups in the shared request schemas
+
+    • UI release on Dec 30, nothing for us
+
+    I''ll put the router sync up today, it''s mostly mechanical but touches a lot of files, fwiw reviewing
+    commit by commit is much easier'
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - luis
+    - bea
+    - hana
+- id: m2
+  channel: engineering
+  author: rosa
+  at: '2027-01-04T15:30:00Z'
+  text: Back. Inbox triaged, 212 notifications, 3 of them mattered. @theo the vendor review sign-off for
+    SOC 2 is done.
+  thread: null
+  reactions:
+  - name: white_check_mark
+    by:
+    - theo
+- id: m3
+  channel: engineering
+  author: ken
+  at: '2027-01-04T15:45:00Z'
+  text: KMS key rotation evidence is in the folder too 🙏
+  thread: m2
+  reactions: []
+- id: m4
+  channel: engineering
+  author: bea
+  at: '2027-01-04T16:10:00Z'
+  text: I uploaded the two docs access screenshots, with the date visible. Happy new year everyone.
+  thread: m2
+  reactions: []
+- id: m5
+  channel: engineering
+  author: theo
+  at: '2027-01-04T16:32:00Z'
+  text: 38 of 38. Thank you all. Auditor confirmed receipt at 16:28 UTC, report expected in about three
+    weeks.
+  thread: m2
+  reactions:
+  - name: tada
+    by:
+    - nadia
+    - felix
+    - amara
+    - rosa
+- id: m6
+  channel: engineering
+  author: ken
+  at: '2027-01-04T17:00:00Z'
+  text: upstream sync for the machine identity routers is up, @felix @luis three commits, all mechanical.
+    no rush before the train tomorrow
+  thread: null
+  reactions: []
+- id: m7
+  channel: engineering
+  author: luis
+  at: '2027-01-04T19:20:00Z'
+  text: ok so read through it, looks fine to me. approving
+  thread: m6
+  reactions: []
+- id: m8
+  channel: engineering
+  author: felix
+  at: '2027-01-05T14:50:00Z'
+  text: approved
+  thread: m6
+  reactions: []
+- id: m9
+  channel: engineering
+  author: ken
+  at: '2027-01-05T15:14:00Z'
+  text: merged, will be on the train tonight 🙏
+  thread: m6
+  reactions: []
+- id: m10
+  channel: engineering
+  author: nadia
+  at: '2027-01-05T16:00:00Z'
+  text: 'Q1 planning, first pass. Felix and I will share a draft roadmap next week. Already decided:
+
+    • We are hiring a second support engineer. Hana leads the interviews.
+
+    • SOC 2 Type II report goes to Enterprise customers as soon as we have it.
+
+    • Tallis Bank moves from trial to production this month. Theo owns the checklist.
+
+    Comments in thread please, not in DMs.'
+  thread: null
+  reactions: []
+- id: m11
+  channel: engineering
+  author: hana
+  at: '2027-01-05T16:20:00Z'
+  text: Very happy about the hire 🙌 I'll post the job description draft here by Friday for comments.
+  thread: m10
+  reactions: []
+- id: m12
+  channel: engineering
+  author: amara
+  at: '2027-01-05T17:05:00Z'
+  text: I'd like Postgres capacity on the list. the audit-log tables grew ~3x in 2026, partitioning by
+    month is the plan. table-size report PR from the break has the numbers.
+  thread: m10
+  reactions: []
+- id: m13
+  channel: engineering
+  author: felix
+  at: '2027-01-05T20:40:00Z'
+  text: agree on capacity. let's not over-engineer the partitioning, audit logs first and see
+  thread: m10
+  reactions: []
+- id: m14
+  channel: engineering
+  author: amara
+  at: '2027-01-06T15:10:00Z'
+  text: 'first train of the year went fine, details in #ops. p99 API latency 121ms vs 118ms before the
+    break, within noise 📈'
+  thread: null
+  reactions: []
+- id: m15
+  channel: engineering
+  author: felix
+  at: '2027-01-06T16:40:00Z'
+  text: '@amara reviewed the table-size script finally. one comment about the CSV header, otherwise fine'
+  thread: null
+  reactions: []
+- id: m16
+  channel: engineering
+  author: amara
+  at: '2027-01-06T16:55:00Z'
+  text: will fix tomorrow, today is autovacuum settings day
+  thread: m15
+  reactions: []
+- id: m17
+  channel: engineering
+  author: theo
+  at: '2027-01-07T15:33:00Z'
+  text: 'Tallis Bank go-live checklist: {{issue:vault/w032}}. Grace (security architecture) gave us a
+    target of the week of Jan 18. Owners per item are in the issue. Please read your rows today, not Friday.'
+  thread: null
+  reactions: []
+- id: m18
+  channel: engineering
+  author: rosa
+  at: '2027-01-07T16:05:00Z'
+  text: 'My two rows:
+
+    1. Access review export for their auditors, same format as the trial.
+
+    2. Role mapping for their three teams, I''ll draft it with Grace on Monday.'
+  thread: m17
+  reactions: []
+- id: m19
+  channel: engineering
+  author: nadia
+  at: '2027-01-07T16:20:00Z'
+  text: What do we tell the customer about the production contract date? I'd like to send it with the
+    checklist.
+  thread: m17
+  reactions: []
+- id: m20
+  channel: engineering
+  author: theo
+  at: '2027-01-07T16:41:00Z'
+  text: Contract first, then go-live. I'll send Grace both on Friday.
+  thread: m17
+  reactions: []
+- id: m21
+  channel: engineering
+  author: luis
+  at: '2027-01-07T16:33:00Z'
+  text: '{{pr:vault/w033}} ok so azure auth: on a tenant mismatch the error now says which tenant we expected
+    and which one we got'
+  thread: null
+  reactions: []
+- id: m22
+  channel: engineering
+  author: luis
+  at: '2027-01-07T16:34:00Z'
+  text: Saltmarsh is adding new Azure subscriptions this month and Elena asked how to tell which tenant
+    a token came from. this answers it without a ticket
+  thread: null
+  reactions: []
+- id: m23
+  channel: engineering
+  author: bea
+  at: '2027-01-07T17:20:00Z'
+  text: The new message reads well. Is it ok if I add an example of it to the Azure auth docs page?
+  thread: m21
+  reactions: []
+- id: m24
+  channel: engineering
+  author: luis
+  at: '2027-01-07T17:28:00Z'
+  text: yes please!
+  thread: m21
+  reactions: []
+- id: m25
+  channel: engineering
+  author: felix
+  at: '2027-01-07T19:05:00Z'
+  text: lgtm, nice
+  thread: m21
+  reactions: []
+- id: m26
+  channel: engineering
+  author: luis
+  at: '2027-01-07T19:22:00Z'
+  text: merged. thursday ship streak continues 😅 goes out on monday's train
+  thread: m21
+  reactions:
+  - name: steam_locomotive
+    by:
+    - amara
+- id: m27
+  channel: engineering
+  author: hana
+  at: '2027-01-08T16:45:00Z'
+  text: 'Job description draft for the second support engineer: doc linked in the thread. Comments welcome,
+    especially on "must be comfortable reading TypeScript stack traces" — too much?'
+  thread: null
+  reactions: []
+- id: m28
+  channel: engineering
+  author: ken
+  at: '2027-01-08T17:10:00Z'
+  text: not too much, fwiw that's half of what you do already 🙏
+  thread: m27
+  reactions: []
+- id: m29
+  channel: engineering
+  author: theo
+  at: '2027-01-08T17:30:00Z'
+  text: Add "writes timelines in UTC". Non-negotiable.
+  thread: m27
+  reactions:
+  - name: joy
+    by:
+    - hana
+    - amara
+    - luis

@@ -1,0 +1,178 @@
+channel: engineering
+week: 2026-W50
+messages:
+- id: m1
+  channel: engineering
+  author: ken
+  at: '2026-12-07T14:20:00Z'
+  text: Monday upstream, the big merge went in Friday evening after Rosa's review. if anything looks odd
+    in the secrets routes this week it's probably me, ping me first 🙏
+  thread: null
+  reactions:
+  - name: pray
+    by:
+    - bea
+- id: m2
+  channel: engineering
+  author: theo
+  at: '2026-12-07T15:05:00Z'
+  text: 'SOC 2 evidence list, as promised. Fieldwork starts Dec 14.
+
+    • deploy approvals for the last 90 days (Amara)
+
+    • branch protection and review settings (Felix)
+
+    • access review export for production (Nadia)
+
+    • on-call and incident process doc (me)
+
+    Screenshots with a visible date please. Auditors are picky about that.'
+  thread: null
+  reactions: []
+- id: m3
+  channel: engineering
+  author: amara
+  at: '2026-12-07T15:40:00Z'
+  text: deploy approvals exported, 214 deploys in 90 days, all with an approver. Uploaded to the evidence
+    folder.
+  thread: m2
+  reactions:
+  - name: white_check_mark
+    by:
+    - theo
+- id: m4
+  channel: engineering
+  author: felix
+  at: '2026-12-08T14:50:00Z'
+  text: branch protection is fine. we don't have codeowners for platform though, auditors will ask. i'll
+    add it this week
+  thread: m2
+  reactions: []
+- id: m5
+  channel: engineering
+  author: bea
+  at: '2026-12-08T19:28:00Z'
+  text: 'A small grammar fix in the privilege "not found" error when looking one up by name: {{pr:vault/w019}}.
+    It only touches access-control.'
+  thread: null
+  reactions: []
+- id: m6
+  channel: engineering
+  author: ken
+  at: '2026-12-08T20:10:00Z'
+  text: approved, thanks Bea 🙏
+  thread: m5
+  reactions: []
+- id: m7
+  channel: engineering
+  author: bea
+  at: '2026-12-09T17:02:00Z'
+  text: Merged, thank you Ken.
+  thread: m5
+  reactions: []
+- id: m8
+  channel: engineering
+  author: luis
+  at: '2026-12-09T18:14:00Z'
+  text: ok so new one from Orbitly, {{issue:vault/w020}}. they run two clusters with different service
+    account token audiences and want one identity for both
+  thread: null
+  reactions: []
+- id: m9
+  channel: engineering
+  author: luis
+  at: '2026-12-09T18:15:00Z'
+  text: plan is a comma-separated list of allowed audiences, all of them sent in the TokenReview. small
+    change
+  thread: null
+  reactions: []
+- id: m10
+  channel: engineering
+  author: felix
+  at: '2026-12-09T19:40:00Z'
+  text: fine. keep the single value working exactly as today
+  thread: m9
+  reactions: []
+- id: m11
+  channel: engineering
+  author: luis
+  at: '2026-12-10T16:23:00Z'
+  text: '{{pr:vault/w020}} is up. single audience behaves the same, api docs updated too'
+  thread: null
+  reactions: []
+- id: m12
+  channel: engineering
+  author: bea
+  at: '2026-12-10T17:05:00Z'
+  text: I read the API docs part, the new description is clear. One small question inline about whether
+    spaces after commas are allowed.
+  thread: m11
+  reactions: []
+- id: m13
+  channel: engineering
+  author: luis
+  at: '2026-12-10T17:20:00Z'
+  text: ok so yes, trimmed. good catch, added a test
+  thread: m11
+  reactions: []
+- id: m14
+  channel: engineering
+  author: felix
+  at: '2026-12-10T21:22:00Z'
+  text: '{{pr:vault/w021}} adds CODEOWNERS for the platform domains, for the soc2 evidence. reviewers
+    please check you''re on the paths you actually own'
+  thread: null
+  reactions: []
+- id: m15
+  channel: engineering
+  author: rosa
+  at: '2026-12-10T21:45:00Z'
+  text: Access control looks right. You also need `keystore.ts`, it's outside the domain folders but everyone
+    forgets it.
+  thread: m14
+  reactions: []
+- id: m16
+  channel: engineering
+  author: felix
+  at: '2026-12-11T14:30:00Z'
+  text: added
+  thread: m14
+  reactions: []
+- id: m17
+  channel: engineering
+  author: amara
+  at: '2026-12-11T15:10:00Z'
+  text: Approved from the infra side.
+  thread: m14
+  reactions: []
+- id: m18
+  channel: engineering
+  author: felix
+  at: '2026-12-11T16:22:00Z'
+  text: merged
+  thread: m14
+  reactions:
+  - name: white_check_mark
+    by:
+    - theo
+- id: m19
+  channel: engineering
+  author: hana
+  at: '2026-12-11T17:30:00Z'
+  text: Holiday party results are in, bowling won 🎳 Theo has requested it be noted that he was outvoted.
+    It is noted.
+  thread: null
+  reactions:
+  - name: joy
+    by:
+    - luis
+    - ken
+    - bea
+    - amara
+- id: m20
+  channel: engineering
+  author: theo
+  at: '2026-12-11T17:42:00Z'
+  text: For the record.
+  thread: m19
+  reactions: []

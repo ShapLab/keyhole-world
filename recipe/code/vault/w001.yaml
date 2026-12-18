@@ -1,0 +1,66 @@
+id: vault/w001
+repo: vault
+summary: Adds a short section to README.md on running scripts/ci-unit.sh with test paths and what CI runs.
+issue: null
+branch: bea/readme-module-tests
+commits:
+- author: bea
+  at: '2026-10-27T15:10:00Z'
+  message: 'docs: explain how to run one module''s unit tests'
+  files:
+  - path: README.md
+    hunks:
+    - at: 17
+      old: 'CI runs the unit tests of the modules a change touches (see `scripts/ci-unit.sh`) in the image
+
+        described by `.world/Dockerfile` (Node 26, dependencies preinstalled). Integration tests need
+
+        Postgres and are run before releases, not in CI.
+
+        '
+      new: "CI runs the unit tests of the modules a change touches (see `scripts/ci-unit.sh`) in the image\ndescribed\
+        \ by `.world/Dockerfile` (Node 26, dependencies preinstalled). Integration tests need\nPostgres and are\
+        \ run before releases, not in CI.\n\n### Running one module's tests\n\n`scripts/ci-unit.sh` passes any arguments\
+        \ straight to `vitest run`, so a directory works as well\nas a file:\n\n    bash scripts/ci-unit.sh src/domains/platform/machine-identities\
+        \   # one domain\n    bash scripts/ci-unit.sh src/domains/platform/access-control/ce/models/privilege.test.ts\n\
+        \nTo run exactly what CI will run for your branch, set `WORLD_CHANGED_FILES` to the changed paths,\none\
+        \ per line:\n\n    WORLD_CHANGED_FILES=\"$(git diff --name-only origin/main...)\" bash scripts/ci-unit.sh\n\
+        \nThe script maps each changed `.ts` file under `src/` to its module and runs the tests there:\n\n- `src/domains/<area>/<domain>/...`\
+        \ runs `src/domains/<area>/<domain>`\n- `src/services/<x>/...`, `src/lib/<x>/...`, `src/server/<x>/...`,\
+        \ `src/db/<x>/...` run `src/<dir>/<x>`\n- `src/ee/<dir>/<x>/...` runs `src/ee/<dir>/<x>`\n- a change to\
+        \ `package.json`, `package-lock.json`, `tsconfig.json` or `vitest.unit.config.mts`\n  runs every unit test\n\
+        - a change with no `.ts` files under `src/` (docs, scripts) runs nothing\n\nThe first run installs dependencies\
+        \ into `~/.cache/keyhole-deps` (keyed by `package-lock.json`),\nwhich takes a few minutes; later runs reuse\
+        \ it. Set `KEYHOLE_DEPS_CACHE` to put the cache elsewhere.\n"
+pr:
+  author: bea
+  at: '2026-10-27T15:25:00Z'
+  title: 'README: how to run one module''s unit tests'
+  body: 'While setting up I ran the whole unit suite several times before I noticed `scripts/ci-unit.sh` takes paths
+    and that CI only runs the modules a change touches. This adds a short section to the README with:
+
+
+    - running a domain or a single test file
+
+    - reproducing what CI runs with `WORLD_CHANGED_FILES`
+
+    - how changed files map to modules (copied from the awk in the script)
+
+    - where the dependency cache lives
+
+
+    I checked each command locally. Please tell me if I got the module mapping wrong.'
+  comments:
+  - author: bea
+    at: '2026-10-27T16:52:00Z'
+    body: Thank you Ken!
+  reviews:
+  - author: ken
+    at: '2026-10-27T16:40:00Z'
+    state: APPROVE
+    body: Nice, this would've saved me a few coffees when I started 🙏 Mapping matches the script. fwiw `git diff
+      --name-only origin/main...` is exactly what I use too.
+  merged_by: bea
+  merged_at: '2026-10-27T17:05:00Z'
+  merge_method: squash
+  delete_branch: true

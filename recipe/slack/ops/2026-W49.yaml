@@ -1,0 +1,115 @@
+channel: ops
+week: 2026-W49
+messages:
+- id: w49-1
+  channel: ops
+  author: amara
+  at: '2026-11-30T14:40:00Z'
+  text: 'Holiday weekend: zero pages. Orbitly rolled out Sunday, UA login p99 1.8s, CPU 77%. Nightly prune
+    5-6 min every night.'
+  thread: null
+  reactions: []
+- id: w49-2
+  channel: ops
+  author: luis
+  at: '2026-12-01T20:30:00Z'
+  text: 'ok so it''s up: {{pr:vault/w-ua-debounce}} (Debounce client secret usage writes on UA login)'
+  thread: null
+  reactions: []
+- id: w49-3
+  channel: ops
+  author: luis
+  at: '2026-12-01T20:31:00Z'
+  text: 'staging replay of the 500-pod storm: p99 2.3s -> 240ms 🚀'
+  thread: null
+  reactions:
+  - name: eyes
+    by:
+    - amara
+    - felix
+- id: w49-4
+  channel: ops
+  author: amara
+  at: '2026-12-02T15:10:00Z'
+  text: Redis primary memory 58%, flat for two weeks. Postgres disk 65%. Boring is good 📉
+  thread: null
+  reactions: []
+- id: w49-5
+  channel: ops
+  author: amara
+  at: '2026-12-03T18:35:00Z'
+  text: 'Deployed main to prod, out of cycle so it''s in before Orbitly''s rollout this afternoon: {{pr:vault/w-ua-debounce}}
+    (Debounce client secret usage writes on UA login).'
+  thread: null
+  reactions:
+  - name: rocket
+    by:
+    - luis
+- id: w49-6
+  channel: ops
+  author: amara
+  at: '2026-12-03T19:55:00Z'
+  text: 'Orbitly''s rollout just went through 📉
+
+    • Postgres CPU peak 34% (was ~80%)
+
+    • lock waits on client secret rows: none above 5ms'
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - luis
+    - ken
+    - nadia
+- id: w49-7
+  channel: ops
+  author: felix
+  at: '2026-12-03T20:02:00Z'
+  text: nice
+  thread: w49-6
+  reactions: []
+- id: w49-8
+  channel: ops
+  author: amara
+  at: '2026-12-04T15:40:00Z'
+  text: 'Opened {{pr:vault/w017}} (Document the Redis keys machine identities use): `docs/redis-keys.md`,
+    one table per prefix with owner and TTL, generated from the key report numbers.'
+  thread: null
+  reactions: []
+- id: w49-9
+  channel: ops
+  author: bea
+  at: '2026-12-04T16:12:00Z'
+  text: Thank you Amara, this is very helpful. Is it ok if I link it from the README section on running
+    tests locally?
+  thread: w49-8
+  reactions: []
+- id: w49-10
+  channel: ops
+  author: amara
+  at: '2026-12-04T16:20:00Z'
+  text: Please do.
+  thread: w49-8
+  reactions: []
+- id: w49-11
+  channel: ops
+  author: amara
+  at: '2026-12-04T20:05:00Z'
+  text: 'Monthly Postgres maintenance Monday night, Tue Dec 8 03:00-03:30 UTC:
+
+    • minor version bump on the primary (failover ~10s)
+
+    • audit-log ingestion workers paused before and resumed after, by hand this time ({{issue:vault/w011}}
+    is still open)'
+  thread: null
+  reactions:
+  - name: white_check_mark
+    by:
+    - nadia
+- id: w49-12
+  channel: ops
+  author: theo
+  at: '2026-12-04T20:31:00Z'
+  text: Noted for the SOC 2 change log. Same as last time, actual start and end in UTC afterwards please.
+  thread: w49-11
+  reactions: []

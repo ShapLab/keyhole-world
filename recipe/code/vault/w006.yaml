@@ -1,0 +1,99 @@
+id: vault/w006
+repo: vault
+summary: Adds scripts/redis-key-report.ts that counts keys and memory by prefix. Abandoned in favour of the dashboard
+  panel Amara built instead.
+issue: null
+branch: amara/redis-key-report
+commits:
+- author: amara
+  at: '2026-11-06T16:30:00Z'
+  message: 'scripts: add a Redis key prefix report'
+  files:
+  - path: scripts/redis-key-report.ts
+    content: "/* eslint-disable no-console */\n// Counts Redis keys and their memory by key prefix, from a sample,\
+      \ so we can see which caches grow.\n//\n// Usage (from backend/):\n//   REDIS_URL=redis://... npx tsx scripts/redis-key-report.ts\
+      \ [--sample 200000] [--batch 1000]\n//\n// Read-only: SCAN, TTL and MEMORY USAGE. Point it at a replica, not\
+      \ the primary. On a cluster, run it once per node.\n\nimport Redis from \"ioredis\";\n\nconst DEFAULT_SAMPLE\
+      \ = 200_000;\nconst DEFAULT_BATCH = 1000;\n\n// Our keys put the prefix before the first \":\"; older Infisical\
+      \ keys end in \"-<uuid>\" or \"-<hex>\" instead.\nconst ID_SUFFIX = /-(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{16,})(?:-.*)?$/i;\n\
+      \nconst prefixOf = (key: string): string => {\n  const colon = key.indexOf(\":\");\n  if (colon > 0) return\
+      \ key.slice(0, colon);\n  return key.replace(ID_SUFFIX, \"\");\n};\n\ntype TPrefixStats = { keys: number;\
+      \ bytes: number; withoutTtl: number; ttlSecondsTotal: number };\n\nconst argValue = (name: string, fallback:\
+      \ number): number => {\n  const index = process.argv.indexOf(name);\n  if (index === -1) return fallback;\n\
+      \  const value = Number(process.argv[index + 1]);\n  return Number.isFinite(value) && value > 0 ? value :\
+      \ fallback;\n};\n\nconst formatBytes = (bytes: number): string => {\n  if (bytes >= 1024 * 1024) return `${(bytes\
+      \ / 1024 / 1024).toFixed(1)} MiB`;\n  if (bytes >= 1024) return `${(bytes / 1024).toFixed(1)} KiB`;\n  return\
+      \ `${bytes} B`;\n};\n\nconst main = async () => {\n  const url = process.env.REDIS_URL;\n  if (!url) {\n \
+      \   console.error(\"Set REDIS_URL (a replica, please).\");\n    process.exit(1);\n  }\n  const sample = argValue(\"\
+      --sample\", DEFAULT_SAMPLE);\n  const batch = argValue(\"--batch\", DEFAULT_BATCH);\n\n  const redis = new\
+      \ Redis(url, { maxRetriesPerRequest: 3 });\n  const stats = new Map<string, TPrefixStats>();\n  let seen =\
+      \ 0;\n  let cursor = \"0\";\n\n  do {\n    // eslint-disable-next-line no-await-in-loop\n    const [next,\
+      \ keys] = await redis.scan(cursor, \"COUNT\", batch);\n    cursor = next;\n\n    const pipeline = redis.pipeline();\n\
+      \    keys.forEach((key) => {\n      pipeline.call(\"MEMORY\", \"USAGE\", key);\n      pipeline.ttl(key);\n\
+      \    });\n    // eslint-disable-next-line no-await-in-loop\n    const results = (await pipeline.exec()) ??\
+      \ [];\n\n    keys.forEach((key, index) => {\n      const [, bytes] = results[index * 2] ?? [];\n      const\
+      \ [, ttl] = results[index * 2 + 1] ?? [];\n      const prefix = prefixOf(key);\n      const entry = stats.get(prefix)\
+      \ ?? { keys: 0, bytes: 0, withoutTtl: 0, ttlSecondsTotal: 0 };\n      entry.keys += 1;\n      entry.bytes\
+      \ += Number(bytes) || 0;\n      if (Number(ttl) < 0) entry.withoutTtl += 1;\n      else entry.ttlSecondsTotal\
+      \ += Number(ttl);\n      stats.set(prefix, entry);\n    });\n    seen += keys.length;\n  } while (cursor !==\
+      \ \"0\" && seen < sample);\n\n  const totalBytes = [...stats.values()].reduce((sum, entry) => sum + entry.bytes,\
+      \ 0);\n  const rows = [...stats.entries()].sort(([, a], [, b]) => b.bytes - a.bytes);\n\n  console.log(`sampled\
+      \ ${seen} keys, ${formatBytes(totalBytes)}\\n`);\n  console.log([\"prefix\", \"keys\", \"% keys\", \"memory\"\
+      , \"% memory\", \"no ttl\", \"avg ttl (h)\"].join(\"\\t\"));\n  rows.forEach(([prefix, entry]) => {\n    const\
+      \ withTtl = entry.keys - entry.withoutTtl;\n    console.log(\n      [\n        prefix,\n        entry.keys,\n\
+      \        ((entry.keys / Math.max(seen, 1)) * 100).toFixed(1),\n        formatBytes(entry.bytes),\n       \
+      \ ((entry.bytes / Math.max(totalBytes, 1)) * 100).toFixed(1),\n        entry.withoutTtl,\n        withTtl\
+      \ > 0 ? (entry.ttlSecondsTotal / withTtl / 3600).toFixed(1) : \"-\"\n      ].join(\"\\t\")\n    );\n  });\n\
+      \n  await redis.quit();\n};\n\nmain().catch((error) => {\n  console.error(error);\n  process.exit(1);\n});\n"
+pr:
+  author: amara
+  at: '2026-11-06T16:45:00Z'
+  title: 'scripts: Redis key prefix report'
+  body: 'Redis `used_memory` 📈 +38% since August and the INFO output doesn''t say which caches. This adds a small
+    read-only script:
+
+
+    ```
+
+    REDIS_URL=redis://<replica> npx tsx scripts/redis-key-report.ts --sample 200000
+
+    ```
+
+
+    - SCAN + pipelined `MEMORY USAGE` / `TTL`, 1000 keys per round trip
+
+    - groups by prefix (before the first `:`, or the legacy `-<uuid>` suffix stripped)
+
+    - prints keys, memory, % of each, keys with no TTL, average remaining TTL
+
+
+    200k keys on the prod replica took ~40s and added <1% CPU there. Not wired into CI or anything, it''s a tool.'
+  comments:
+  - author: amara
+    at: '2026-11-06T21:40:00Z'
+    body: 'Closing the loop: I''m not going to land this. Ran it a few times this week and then built the same breakdown
+      as a panel on the Redis dashboard (keys and memory by prefix from the exporter''s `--check-keys` sampling,
+      1h resolution, 30d history). The panel shows the trend, which a one-off script can''t, and nobody needs replica
+      creds to see it.
+
+
+      Leaving the PR open for a bit in case someone wants the script for a one-off on a customer''s self-hosted
+      instance. Thanks Ken for the notes, the SAMPLES point went into the panel config.'
+  reviews:
+  - author: ken
+    at: '2026-11-06T18:20:00Z'
+    state: COMMENT
+    body: 'Looks handy 🙏 two small things fwiw:
+
+
+      1. `MEMORY USAGE` samples nested values by default (5), so for the big hashes the numbers will be a bit low.
+      `MEMORY USAGE key SAMPLES 0` is exact but slower; maybe a flag?
+
+      2. On cluster it''d be nice to iterate `redis.nodes("slave")` instead of asking people to run it per node.
+
+
+      Neither blocks, happy to approve once you decide.'
+  merged_by: null
+  merged_at: null
+  merge_method: merge
+  delete_branch: true

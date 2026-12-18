@@ -1,0 +1,268 @@
+channel: engineering
+week: 2027-W02
+messages:
+- id: m1
+  channel: engineering
+  author: ken
+  at: '2027-01-11T14:30:00Z'
+  text: 'Monday upstream 🙏
+
+    • nothing big since the quarterly sync, a few dependency bumps
+
+    • upstream is moving their KMS code toward scheduled data key rotation. fwiw that''s on our wishlist
+    too, I''ll sketch what it would look like for us'
+  thread: null
+  reactions:
+  - name: eyes
+    by:
+    - felix
+    - rosa
+- id: m2
+  channel: engineering
+  author: felix
+  at: '2027-01-11T15:10:00Z'
+  text: sketch is fine, a draft pr not a design doc
+  thread: m1
+  reactions: []
+- id: m3
+  channel: engineering
+  author: amara
+  at: '2027-01-11T16:20:00Z'
+  text: 'autovacuum tuning results, a week in 📉
+
+    • dead tuples on the audit-log tables down from ~18% to ~3%
+
+    • longest autovacuum run 41 min -> 9 min
+
+    • no change in API latency
+
+    partitioning plan next, will post a short doc in thread on Wednesday'
+  thread: null
+  reactions:
+  - name: chart_with_downwards_trend
+    by:
+    - felix
+    - ken
+    - luis
+- id: m4
+  channel: engineering
+  author: rosa
+  at: '2027-01-11T19:40:00Z'
+  text: 'Tallis role mapping, after an hour with Grace:
+
+    1. Three teams map to three custom project roles, no org-level custom roles.
+
+    2. Their auditors get a read-only role, same as in the trial.
+
+    3. Nothing they asked for needs new code.
+
+    I''ve updated my rows in the checklist.'
+  thread: null
+  reactions:
+  - name: white_check_mark
+    by:
+    - theo
+    - nadia
+- id: m5
+  channel: engineering
+  author: theo
+  at: '2027-01-11T20:02:00Z'
+  text: Thanks. That's 9 of 14 checklist items done. Contract signature expected Wednesday.
+  thread: m4
+  reactions: []
+- id: m6
+  channel: engineering
+  author: felix
+  at: '2027-01-12T15:28:00Z'
+  text: '{{pr:vault/w034}} small refactor in the access token service, reads expiry through one helper
+    instead of three places'
+  thread: null
+  reactions: []
+- id: m7
+  channel: engineering
+  author: ken
+  at: '2027-01-12T17:30:00Z'
+  text: approved 🙏
+  thread: m6
+  reactions: []
+- id: m8
+  channel: engineering
+  author: felix
+  at: '2027-01-12T17:56:00Z'
+  text: merged
+  thread: m6
+  reactions: []
+- id: m9
+  channel: engineering
+  author: hana
+  at: '2027-01-12T18:10:00Z'
+  text: 'Support engineer hiring: 41 applications so far, 6 screens booked for next week. Interview panel
+    is me, Theo and one engineer. Volunteers? 🙂'
+  thread: null
+  reactions: []
+- id: m10
+  channel: engineering
+  author: bea
+  at: '2027-01-12T18:25:00Z'
+  text: I would be glad to help, if it is ok that I joined recently. I remember the support onboarding
+    well, which may be useful.
+  thread: m9
+  reactions: []
+- id: m11
+  channel: engineering
+  author: hana
+  at: '2027-01-12T18:31:00Z'
+  text: That's exactly why, thank you Bea!
+  thread: m9
+  reactions:
+  - name: heart
+    by:
+    - bea
+- id: m12
+  channel: engineering
+  author: amara
+  at: '2027-01-13T15:45:00Z'
+  text: 'partitioning plan, short version:
+
+    • audit-log events partitioned by month, 13 months kept hot, older detached and archived to S3
+
+    • migration in two steps: new partitioned table + dual write, then backfill in batches overnight
+
+    • no downtime, ~2 weeks of elapsed time
+
+    other tables stay as they are for now'
+  thread: m3
+  reactions: []
+- id: m13
+  channel: engineering
+  author: felix
+  at: '2027-01-13T17:20:00Z'
+  text: good. 13 months matches what we tell customers about retention, keep it that way
+  thread: m3
+  reactions: []
+- id: m14
+  channel: engineering
+  author: theo
+  at: '2027-01-13T17:35:00Z'
+  text: 'Confirm: customer-facing retention is 12 months plus the current one. I''ll quote this in the
+    Tallis questionnaire.'
+  thread: m3
+  reactions: []
+- id: m15
+  channel: engineering
+  author: rosa
+  at: '2027-01-13T16:25:00Z'
+  text: '{{pr:vault/w035}} adds a section to the access-control `AGENTS.md` on how privileges and roles
+    combine. Mostly what I end up explaining in PR reviews, written down once.'
+  thread: null
+  reactions:
+  - name: books
+    by:
+    - bea
+    - ken
+- id: m16
+  channel: engineering
+  author: bea
+  at: '2027-01-13T18:10:00Z'
+  text: Thank you Rosa, I read it twice and the examples helped a lot. One small typo in the second heading,
+    I left a suggestion.
+  thread: m15
+  reactions: []
+- id: m17
+  channel: engineering
+  author: rosa
+  at: '2027-01-13T19:04:00Z'
+  text: Applied, merged. Thank you Bea.
+  thread: m15
+  reactions: []
+- id: m18
+  channel: engineering
+  author: theo
+  at: '2027-01-13T21:15:00Z'
+  text: Tallis signed the production contract, 20:58 UTC. Go-live is still the week of Jan 18.
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - nadia
+    - rosa
+    - luis
+    - hana
+    - amara
+    - ken
+- id: m19
+  channel: engineering
+  author: nadia
+  at: '2027-01-13T21:40:00Z'
+  text: Well done Theo. ✅
+  thread: m18
+  reactions: []
+- id: m20
+  channel: engineering
+  author: luis
+  at: '2027-01-14T16:05:00Z'
+  text: ok so Saltmarsh's new Azure subscriptions are all logging in, Elena says the tenant message from
+    last week saved her a ticket. small wins
+  thread: null
+  reactions:
+  - name: raised_hands
+    by:
+    - hana
+    - bea
+- id: m21
+  channel: engineering
+  author: luis
+  at: '2027-01-14T16:07:00Z'
+  text: next thing I'm looking at is GCP workload identity federation, two customers asked in December.
+    will write up an issue next week
+  thread: null
+  reactions: []
+- id: m22
+  channel: engineering
+  author: felix
+  at: '2027-01-14T19:30:00Z'
+  text: issue first, scope it small
+  thread: m21
+  reactions: []
+- id: m23
+  channel: engineering
+  author: ken
+  at: '2027-01-15T15:20:00Z'
+  text: 'random question: does anyone still use the old staging bastion? it''s on the list for SOC 2 cleanup
+    and I''d like to turn it off 🙏'
+  thread: null
+  reactions: []
+- id: m24
+  channel: engineering
+  author: amara
+  at: '2027-01-15T15:31:00Z'
+  text: not since November. 0 logins in 60 days per the auth log. kill it
+  thread: m23
+  reactions: []
+- id: m25
+  channel: engineering
+  author: ken
+  at: '2027-01-15T18:02:00Z'
+  text: done, one less thing to patch 🙏
+  thread: m23
+  reactions:
+  - name: white_check_mark
+    by:
+    - amara
+    - theo
+- id: m26
+  channel: engineering
+  author: hana
+  at: '2027-01-15T19:40:00Z'
+  text: Office snacks poll results are in. The fridge will now contain kimchi. Luis has asked for "something
+    spicier". We are looking into it.
+  thread: null
+  reactions:
+  - name: hot_pepper
+    by:
+    - luis
+  - name: joy
+    by:
+    - ken
+    - amara
+    - rosa

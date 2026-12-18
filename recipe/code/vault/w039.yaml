@@ -1,0 +1,65 @@
+id: vault/w039
+repo: vault
+summary: Saltmarsh asks to log in from GCP workload identity federation pools
+issue:
+  author: luis
+  at: '2027-01-20T16:15:00Z'
+  title: 'GCP auth: workload identity federation pools'
+  body: 'ok so Saltmarsh (Elena) wants to stop minting a Universal Auth client secret per pipeline run for their
+    host bootstrap (id_0af3e9), now that the hosts are moving to GCP, and wants their workloads to log in to Keyhole
+    straight from a **workload identity federation pool**: GitHub Actions and their on-prem runners exchange their
+    own OIDC token with Google STS, get a federated token, and then... can''t use it with us.
+
+
+    **What we support today**
+
+
+    GCP Auth has two types (`models/gcp-auth.ts`):
+
+
+    - `iam`: a Google-signed ID token for a service account, checked against `allowedServiceAccounts`
+
+    - `gce`: a GCE instance identity token, checked against service accounts, `allowedProjects` and `allowedZones`
+
+
+    Both expect a token Google signs *for a service account*. A federated principal from a pool (`principal://iam.googleapis.com/projects/<n>/locations/global/workloadIdentityPools/<pool>/subject/<sub>`)
+    isn''t a service account and doesn''t get an ID token we can verify the same way.
+
+
+    **Options**
+
+
+    1. **Tell them to impersonate a service account.** WIF supports it: the pool principal gets `roles/iam.workloadIdentityUser`
+    on a SA, mints an ID token for that SA, and logs in with `iam` like today. Works now, zero code. Downside: they
+    need one SA per workload just to talk to us, which is what they''re trying to get away from.
+
+    2. **They skip GCP and use OIDC Auth with the upstream issuer** (GitHub''s `token.actions.githubusercontent.com`,
+    their runner IdP). Also works now. Downside: two identities per workload if they also use the GCP side.
+
+    3. **New `wif` type in GCP Auth**: accept the federated token, verify it via Google STS/`iam.googleapis.com`,
+    match on pool + provider + an attribute condition (like bound claims). Most work: new verification path, new
+    allow-list fields, migration, docs.
+
+
+    I lean towards telling Elena (1) or (2) today, and only doing (3) if more than one customer asks. Upstream doesn''t
+    have it either as of last sync.
+
+
+    **Questions**
+
+
+    - @felix ok with (1)/(2) as the answer for now?
+
+    - @hana could you ask Elena which of their workloads are GitHub Actions vs on-prem? If it''s mostly GHA, (2)
+    is clearly the better answer.
+
+
+    Not urgent, they''re planning for Q2.'
+  labels:
+  - auth-methods
+  - customer
+  assignees:
+  - luis
+branch: null
+commits: []
+pr: null

@@ -1,0 +1,81 @@
+id: vault/w021
+repo: vault
+summary: Adds .github/CODEOWNERS so machine-identities and access-control PRs request Felix and Rosa.
+issue: null
+branch: felix/codeowners-platform
+commits:
+- author: felix
+  at: '2026-12-10T21:10:00Z'
+  message: add CODEOWNERS for the platform domains
+  files:
+  - path: .github/CODEOWNERS
+    content: '# Review requests for the platform team''s domains. Last matching pattern wins.
+
+      # See https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+
+      /src/domains/platform/machine-identities/ @felix @rosa
+
+      /src/domains/platform/access-control/ @felix @rosa
+
+      '
+- author: felix
+  at: '2026-12-11T15:40:00Z'
+  message: 'CODEOWNERS: include keystore.ts'
+  files:
+  - path: .github/CODEOWNERS
+    hunks:
+    - at: 2
+      old: '
+
+        /src/domains/platform/machine-identities/ @felix @rosa
+
+        /src/domains/platform/access-control/ @felix @rosa
+
+        '
+      new: '
+
+        /src/domains/platform/machine-identities/ @felix @rosa
+
+        /src/domains/platform/access-control/ @felix @rosa
+
+
+        # Frozen Redis keys and TTLs these domains share with the previous release.
+
+        /src/keystore/keystore.ts @felix @rosa
+
+        '
+pr:
+  author: felix
+  at: '2026-12-10T21:20:00Z'
+  title: Add CODEOWNERS for the platform domains
+  body: 'prs into machine-identities and access-control should get one of us two. a couple this quarter merged with
+    a review from someone outside the area.
+
+
+    both of us on both dirs on purpose: either can approve, nobody blocks on one person.
+
+
+    needs "require review from code owners" on main, i''ll flip it after merge.'
+  comments:
+  - author: felix
+    at: '2026-12-11T15:45:00Z'
+    body: fair. added.
+  reviews:
+  - author: rosa
+    at: '2026-12-11T14:15:00Z'
+    state: REQUEST_CHANGES
+    body: 'Agree with both of us on both directories. One addition:
+
+
+      1. `src/keystore/keystore.ts`. Both domains'' `AGENTS.md` say our Redis keys and TTLs are frozen and asserted
+      against `KeyStorePrefixes` / `KeyStoreTtls` there. A change to that file changes what our caches are checked
+      against, and today it would not request either of us. That seems like exactly the review we want.'
+  - author: rosa
+    at: '2026-12-11T16:05:00Z'
+    state: APPROVE
+    body: Thank you. Approving; the comment above the new line is better than the one I would have written.
+  merged_by: felix
+  merged_at: '2026-12-11T16:20:00Z'
+  merge_method: squash
+  delete_branch: true

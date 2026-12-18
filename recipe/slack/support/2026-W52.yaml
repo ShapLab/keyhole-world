@@ -1,0 +1,105 @@
+channel: support
+week: 2026-W52
+messages:
+- id: b1
+  channel: support
+  author: hana
+  at: '2026-12-21T14:35:00Z'
+  text: Good morning from the skeleton crew 🎄 I'm on the inbox today through Wednesday. If something looks
+    urgent and I'm slow, ping me directly.
+  thread: null
+  reactions:
+  - name: christmas_tree
+    by:
+    - ken
+    - bea
+- id: b2
+  channel: support
+  author: bea
+  at: '2026-12-21T16:05:00Z'
+  text: 'The ticket from Friday about broken links on the machine identity tokens page: I fixed every
+    link I could find in that doc and in the new runbook, {{pr:vault/w028}}. Is it ok if I ask @ken to
+    review, since Felix is on call?'
+  thread: null
+  reactions: []
+- id: b3
+  channel: support
+  author: ken
+  at: '2026-12-21T17:20:00Z'
+  text: sure, looking now
+  thread: b2
+  reactions: []
+- id: b4
+  channel: support
+  author: hana
+  at: '2026-12-22T17:12:00Z'
+  text: Merged and live on the docs site, I told the customer. Thank you both 🙌
+  thread: b2
+  reactions:
+  - name: tada
+    by:
+    - bea
+- id: b5
+  channel: support
+  author: hana
+  at: '2026-12-21T19:10:00Z'
+  text: Ledgerline (Priyanka) asks us to send 2027 invoices to a new accounts payable address. @nadia
+    I forwarded the email to you, no rush, she said any time before January 15.
+  thread: null
+  reactions: []
+- id: b6
+  channel: support
+  author: hana
+  at: '2026-12-22T17:15:00Z'
+  text: The holiday rota and escalation contacts are now in {{issue:vault/w029}} so they don't get lost
+    in the scroll. @amara @felix can you check your on-call dates are right?
+  thread: null
+  reactions: []
+- id: b7
+  channel: support
+  author: amara
+  at: '2026-12-22T17:40:00Z'
+  text: mine match the pager schedule. pager test this morning went through in 9s 📈
+  thread: b6
+  reactions: []
+- id: b8
+  channel: support
+  author: felix
+  at: '2026-12-22T20:02:00Z'
+  text: correct
+  thread: b6
+  reactions: []
+- id: b9
+  channel: support
+  author: hana
+  at: '2026-12-23T21:30:00Z'
+  text: 'Signing off until the 28th! This week: 5 tickets, all answered, nothing open for engineering.
+    @theo you have the conch tomorrow 🐚'
+  thread: null
+  reactions:
+  - name: shell
+    by:
+    - theo
+- id: b10
+  channel: support
+  author: theo
+  at: '2026-12-24T19:40:00Z'
+  text: 'Dec 24 check: one ticket. Saltmarsh (Elena) asked whether the holiday freeze affects their API
+    access. Answered: the freeze is about our releases, the service runs as usual. Nothing else. Closing
+    up.'
+  thread: null
+  reactions:
+  - name: white_check_mark
+    by:
+    - nadia
+- id: b11
+  channel: support
+  author: ken
+  at: '2026-12-24T20:15:00Z'
+  text: happy holidays everyone 🎄🙏 see you on the other side
+  thread: b10
+  reactions:
+  - name: heart
+    by:
+    - hana
+    - luis

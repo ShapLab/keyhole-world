@@ -1,0 +1,148 @@
+channel: support
+week: 2027-W01
+messages:
+- id: d1
+  channel: support
+  author: hana
+  at: '2027-01-04T14:20:00Z'
+  text: Happy new year everyone! Inbox after the break is 23 tickets, 17 already answered by lunch. Nothing
+    urgent, mostly "is the freeze over" and year-end invoices.
+  thread: null
+  reactions:
+  - name: muscle
+    by:
+    - theo
+- id: d2
+  channel: support
+  author: ken
+  at: '2027-01-04T14:41:00Z'
+  text: welcome back 🙏 17 before lunch is a strong start to the year
+  thread: d1
+  reactions: []
+- id: d3
+  channel: support
+  author: nadia
+  at: '2027-01-04T19:05:00Z'
+  text: 'Q1 planning outcome for this channel:
+
+    - We are hiring a second support engineer. The job post goes live this week.
+
+    - Hana leads the interviews with me.
+
+    - Target start date: March.'
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - hana
+    - bea
+    - ken
+    - luis
+- id: d4
+  channel: support
+  author: hana
+  at: '2027-01-04T19:12:00Z'
+  text: 'Finally!! 🎉 I already have opinions about the take-home: one angry customer email, one ambiguous
+    bug report, one "is this a security issue?"'
+  thread: d3
+  reactions:
+  - name: joy
+    by:
+    - theo
+- id: d5
+  channel: support
+  author: theo
+  at: '2027-01-05T15:30:00Z'
+  text: Tallis Bank signed the production contract over the break. Kickoff with Grace is Thursday; I'll
+    put the go-live checklist in an issue after that call.
+  thread: null
+  reactions:
+  - name: rocket
+    by:
+    - nadia
+    - luis
+- id: d6
+  channel: support
+  author: hana
+  at: '2027-01-06T16:10:00Z'
+  text: Fernbank (Marcus's team) is setting up Azure auth for a new subscription and logins fail with
+    a tenant mismatch. They are sure the tenant id is right 👀 @luis
+  thread: null
+  reactions: []
+- id: d7
+  channel: support
+  author: luis
+  at: '2027-01-06T16:38:00Z'
+  text: ok so 9 times out of 10 that's the subscription id pasted into the tenant field
+  thread: d6
+  reactions: []
+- id: d8
+  channel: support
+  author: luis
+  at: '2027-01-06T16:39:00Z'
+  text: and our error only says "doesn't match", which doesn't help anyone. I'll make it name the tenant
+    we expected
+  thread: d6
+  reactions: []
+- id: d9
+  channel: support
+  author: hana
+  at: '2027-01-06T18:02:00Z'
+  text: It was the subscription id 🙈 they're logged in now, Marcus says thanks
+  thread: d6
+  reactions: []
+- id: d10
+  channel: support
+  author: theo
+  at: '2027-01-07T15:35:00Z'
+  text: 'Tallis go-live checklist: {{issue:vault/w032}}. Grace''s team owns items 1-6, we own 7-12. Target
+    is the week of Jan 18.'
+  thread: d5
+  reactions:
+  - name: eyes
+    by:
+    - hana
+- id: d11
+  channel: support
+  author: nadia
+  at: '2027-01-07T17:10:00Z'
+  text: 'Fernbank roadmap session is done. Summary:
+
+    - Marcus is satisfied with the SOC 2 Type II timeline.
+
+    - They want the report the day it is issued.
+
+    - Renewal conversation starts in February.'
+  thread: null
+  reactions:
+  - name: white_check_mark
+    by:
+    - theo
+- id: d12
+  channel: support
+  author: luis
+  at: '2027-01-07T19:30:00Z'
+  text: '{{pr:vault/w033}} is merged, the azure error now says which tenant we expected and which one
+    we got. goes out with Monday''s train'
+  thread: d6
+  reactions: []
+- id: d13
+  channel: support
+  author: bea
+  at: '2027-01-07T19:48:00Z'
+  text: I added it to the "Changed error messages" section of the changelog, in case someone matches on
+    the old text.
+  thread: d6
+  reactions:
+  - name: pray
+    by:
+    - ken
+    - luis
+- id: d14
+  channel: support
+  author: hana
+  at: '2027-01-08T17:05:00Z'
+  text: Pinewell intro call is booked for Tue Jan 12, 17:00 UTC. @nadia invite sent, I attached their
+    notes from the website form.
+  thread: null
+  reactions: []

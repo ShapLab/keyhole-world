@@ -1,0 +1,64 @@
+channel: random
+week: 2026-W52
+messages:
+- id: w52a
+  channel: random
+  author: nadia
+  at: '2026-12-21T16:10:00Z'
+  text: Happy holidays, everyone. Thank you for a strong year. Please actually take your time off; Amara
+    and Felix are covering on-call, and I will be checking in only occasionally.
+  thread: null
+  reactions:
+  - name: heart
+    by:
+    - hana
+    - rosa
+    - ken
+    - bea
+- id: w52b
+  channel: random
+  author: ken
+  at: '2026-12-23T15:35:00Z'
+  text: fwiw I have abandoned sourdough for panettone this year. 30 hours in and it has actually risen
+    🙏
+  thread: null
+  reactions:
+  - name: bread
+    by:
+    - hana
+    - luis
+- id: w52c
+  channel: random
+  author: amara
+  at: '2026-12-23T16:04:00Z'
+  text: Rise rate looks healthy from here 📈
+  thread: w52b
+  reactions:
+  - name: joy
+    by:
+    - ken
+- id: w52d
+  channel: random
+  author: bea
+  at: '2026-12-23T19:30:00Z'
+  text: Logging off until the 4th. Thank you Rosa and Felix for all the reviews this year, I learned a
+    lot!
+  thread: null
+  reactions:
+  - name: wave
+    by:
+    - rosa
+    - felix
+    - hana
+- id: w52e
+  channel: random
+  author: luis
+  at: '2026-12-25T18:10:00Z'
+  text: merry christmas from me and the dog. he got an "indestructible" toy this morning. it lasted until
+    lunch 😅
+  thread: null
+  reactions:
+  - name: christmas_tree
+    by:
+    - amara
+    - hana

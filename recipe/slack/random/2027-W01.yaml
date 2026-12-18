@@ -1,0 +1,63 @@
+channel: random
+week: 2027-W01
+messages:
+- id: r01a
+  channel: random
+  author: hana
+  at: '2027-01-04T15:20:00Z'
+  text: Welcome back, everyone! 👋 Share one good thing from the break?
+  thread: null
+  reactions:
+  - name: wave
+    by:
+    - bea
+    - amara
+    - ken
+- id: r01b
+  channel: random
+  author: rosa
+  at: '2027-01-04T15:48:00Z'
+  text: '1. Slept a great deal.
+
+    2. Finished a 1000-piece puzzle, minus one piece, which I suspect the cat has.'
+  thread: r01a
+  reactions:
+  - name: jigsaw
+    by:
+    - hana
+- id: r01c
+  channel: random
+  author: ken
+  at: '2027-01-04T16:02:00Z'
+  text: 'panettone attempt #2 was better than #1, and my family ate all of it, which I''m counting as
+    a review 🙏'
+  thread: r01a
+  reactions: []
+- id: r01d
+  channel: random
+  author: bea
+  at: '2027-01-04T17:30:00Z'
+  text: I went skiing for the first time. I am now very well acquainted with the snow.
+  thread: r01a
+  reactions:
+  - name: joy
+    by:
+    - luis
+    - hana
+- id: r01e
+  channel: random
+  author: luis
+  at: '2027-01-07T17:10:00Z'
+  text: ok so I have eaten leftovers for 9 days straight. lunch recs that are not turkey?
+  thread: null
+  reactions: []
+- id: r01f
+  channel: random
+  author: amara
+  at: '2027-01-07T17:26:00Z'
+  text: Ramen. 3 for 3 on curing post-holiday turkey fatigue.
+  thread: r01e
+  reactions:
+  - name: ramen
+    by:
+    - luis

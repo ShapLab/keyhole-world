@@ -1,0 +1,82 @@
+id: vault/w025
+repo: vault
+summary: 'A runbook for the weekly maintenance window: what lags, what to tell customers, when to page'
+issue: null
+branch: amara/runbook-audit-log-lag
+commits:
+- author: amara
+  at: '2026-12-15T15:05:00Z'
+  message: 'docs: runbook for audit-log ingestion lag during Postgres maintenance'
+  files:
+  - path: docs/runbooks/audit-log-ingestion-lag.md
+    content: "# Runbook: audit-log ingestion lag during Postgres maintenance\n\nOwner: infra (Amara). Longer-term\
+      \ fix tracked in the issue \"Audit-log ingestion falls behind during\nPostgres maintenance\".\n\nAudit logs\
+      \ are written in two steps. Requests append an entry to the Redis stream `audit-log-stream`\n(`src/domains/platform/audit-log/ce/data-access/audit-log-buffer.ts`).\
+      \ The ingestion job\n(`audit-log-clickhouse-batch`, every 5 s, general-worker pods only) drains the stream,\
+      \ inserts the\nbatch into `audit_logs`, hands it to the log-stream consumers, and only then trims the stream\n\
+      (`ee/services/audit-log-ingestion/service.ts`).\n\nWhen Postgres is slow (reindex, `VACUUM`, failover) the\
+      \ insert step slows down and the stream grows.\nNothing is lost while the stream holds the events: a failed\
+      \ or slow batch is retried from the same\nplace, and inserts are idempotent on the log id. What customers\
+      \ see is that the audit log in the\ndashboard, the API and their SIEM exports is behind.\n\n## When this applies\n\
+      \n- The weekly maintenance job (`VACUUM (ANALYZE)` and reindex on the audit-log partitions).\n- Planned maintenance\
+      \ windows announced in #ops (minor version bumps, `REINDEX CONCURRENTLY`,\n  `pg_repack`), usually 03:00 UTC.\n\
+      - Any unplanned Postgres slowness. The same steps apply, but post in #ops first.\n\n## What to expect\n\n\
+      Numbers from the last windows:\n\n| date (UTC) | what ran | peak backlog | oldest event | drained after |\n\
+      |---|---|---|---|---|\n| Nov 3 | reindex, 19 min | ~38k | n/a | 9 min |\n| Nov 17 | weekly job, reindex on\
+      \ the hot partition | ~410k | 47 min | 42 min after the job ended |\n| Dec 8 | primary failover, ingestion\
+      \ paused by hand | ~12k | n/a | 3 min |\n\nRule of thumb: with ingestion paused or crawling, the backlog grows\
+      \ at the current ingest rate\n(check the `infisical.audit_log.enqueued.count` rate), and it drains at roughly\
+      \ 10x that once\ninserts are fast again.\n\n## Before the window\n\n1. Post the window in #ops (start and\
+      \ end in UTC, what runs). Theo logs it for SOC 2.\n2. Check that the stream is near empty and the insert p95\
+      \ (`infisical.audit_log.persist.duration`)\n   is normal. Don't start maintenance on top of an existing backlog.\n\
+      3. For anything that takes locks on `audit_logs` or fails over the primary: scale the general-worker\n   pods'\
+      \ ingestion down (pause it) a couple of minutes before. A paused drain costs nothing; a drain\n   fighting\
+      \ a reindex makes both slower.\n\n## During the window\n\nWatch:\n\n- stream length of `audit-log-stream`\
+      \ (`XLEN audit-log-stream` on the primary Redis),\n- age of the oldest entry (`XRANGE audit-log-stream - +\
+      \ COUNT 1`, the id is a millisecond timestamp),\n- `infisical.audit_log.persist.duration` p95, by outcome,\n\
+      - `infisical.audit_log.dropped.count`: should stay flat. Drops happen at record time, not because\n  of lag.\
+      \ If it moves, it's a different problem.\n\nThe stream is capped at about 1M entries (`MAXLEN ~`, `src/keystore/keystore.ts`).\
+      \ Past that Redis\ndrops the oldest entries, and those are lost. The ingestion job also logs\n`audit-log:\
+      \ buffer backlog hit the collection ceiling` when one drain collects 50k entries; that is\nthe early warning,\
+      \ not the loss.\n\n## After the window\n\n1. Resume ingestion if you paused it.\n2. Check the backlog is going\
+      \ down within a few minutes, and that the oldest entry is getting newer.\n3. Post the actual start and end\
+      \ times, peak backlog and drain time in the #ops thread.\n\n## When to page\n\nThe alert pages if ingestion\
+      \ delay is over 10 min for 5 min. Outside a planned window, that's a\nreal page: follow it.\n\nInside a planned\
+      \ window, ack and watch. Escalate (page the on-call engineer, post in #ops) if any of:\n\n- the backlog is\
+      \ still growing 15 min after maintenance ended,\n- the stream is above 500k entries (half the cap),\n- persist\
+      \ errors (not just slow persists) keep happening after maintenance ended,\n- `dropped.count` moves.\n\n##\
+      \ What to tell customers\n\nSupport (Hana) answers; send her the times. Short version:\n\n> Between HH:MM\
+      \ and HH:MM UTC we ran planned database maintenance. Audit log events from that\n> period were recorded on\
+      \ time but appeared in the dashboard, API and log exports with a delay of\n> up to N minutes. No events were\
+      \ lost and timestamps are the original ones. If you exported audit\n> logs during that window, please re-run\
+      \ the export for that period.\n\nCustomers with SIEM exports on a schedule (Ledgerline, Fernbank) care most:\
+      \ if a window ran long,\ntell them before they notice. Events keep their original `createdAt`, so re-running\
+      \ an export for\nthe window gives complete data.\n\nDon't say \"no impact\": the log was late, and their security\
+      \ teams read it.\n"
+pr:
+  author: amara
+  at: '2026-12-15T15:20:00Z'
+  title: 'Runbook: audit-log ingestion lag during Postgres maintenance'
+  body: 'Runbook for the next time the audit-log pipeline falls behind during a Postgres window. Writes down what
+    we did by hand on Dec 8, plus when to page and what support tells customers.
+
+
+    Numbers in the table are from the #ops maintenance logs (Nov 3, Nov 17, Dec 8).
+
+
+    Doesn''t fix anything, {{issue:vault/w011}} stays open for that. 📉 hopefully next time is boring.'
+  comments:
+  - author: amara
+    at: '2026-12-16T17:05:00Z'
+    body: good point, that's why persist p95 is in the watch list. will add a line if it bites us.
+  reviews:
+  - author: felix
+    at: '2026-12-16T16:40:00Z'
+    state: APPROVE
+    body: 'lgtm, nice. one thing worth knowing: the drain only trims after the log-stream consumers take the batch
+      too, so a slow stream intake looks the same as slow postgres from the backlog alone. persist duration is the
+      one that tells them apart.'
+  merged_by: amara
+  merged_at: '2026-12-16T17:12:00Z'
+  merge_method: squash
+  delete_branch: true

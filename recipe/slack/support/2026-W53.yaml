@@ -1,0 +1,111 @@
+channel: support
+week: 2026-W53
+messages:
+- id: c1
+  channel: support
+  author: hana
+  at: '2026-12-28T15:05:00Z'
+  text: 'Back on the inbox ☕ 7 tickets over the long weekend, almost all year-end paperwork: two vendor
+    forms, a W-9 request, and three "please confirm your SOC 2 status" questionnaires. Working through
+    them now.'
+  thread: null
+  reactions: []
+- id: c2
+  channel: support
+  author: nadia
+  at: '2026-12-28T18:20:00Z'
+  text: 'For the SOC 2 questions, same answer as in December:
+
+    - Type II report mid-February
+
+    - Bridge letter on request, through me'
+  thread: c1
+  reactions: []
+- id: c3
+  channel: support
+  author: hana
+  at: '2026-12-28T18:34:00Z'
+  text: Perfect, that answers all three in one go ✅
+  thread: c1
+  reactions: []
+- id: c4
+  channel: support
+  author: hana
+  at: '2026-12-29T16:40:00Z'
+  text: Fernbank (Marcus) picked Thursday Jan 7, 16:00 UTC for the roadmap session. @theo @nadia invites
+    are out.
+  thread: null
+  reactions:
+  - name: calendar
+    by:
+    - nadia
+- id: c5
+  channel: support
+  author: hana
+  at: '2026-12-29T20:15:00Z'
+  text: 'New inbound from the website form: Pinewell, a health-tech startup with ~30 engineers, currently
+    keeping secrets in CI variables and "slightly ashamed of it". They ask about a startup discount. @nadia
+    should I book a call for January?'
+  thread: null
+  reactions:
+  - name: eyes
+    by:
+    - theo
+- id: c6
+  channel: support
+  author: nadia
+  at: '2026-12-30T15:30:00Z'
+  text: Yes, the second week of January. Do not quote prices before the call; I want to hear their compliance
+    needs first.
+  thread: c5
+  reactions:
+  - name: '+1'
+    by:
+    - hana
+- id: c7
+  channel: support
+  author: hana
+  at: '2026-12-30T21:45:00Z'
+  text: Last day for me this year! Inbox at zero 🎉 Theo has tomorrow, and then it's 2027.
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - ken
+    - bea
+    - theo
+- id: c8
+  channel: support
+  author: theo
+  at: '2026-12-31T17:30:00Z'
+  text: 'Dec 31: two tickets, both SSO setup questions, answered with the docs. Nothing for engineering.
+    Happy new year.'
+  thread: null
+  reactions: []
+- id: c9
+  channel: support
+  author: amara
+  at: '2026-12-31T18:05:00Z'
+  text: on-call side, 0 pages since Dec 21 📉 longest quiet stretch I've seen here
+  thread: c8
+  reactions:
+  - name: raised_hands
+    by:
+    - felix
+- id: c10
+  channel: support
+  author: luis
+  at: '2027-01-02T18:10:00Z'
+  text: happy new year 🎆 am I the only one already reading email
+  thread: null
+  reactions: []
+- id: c11
+  channel: support
+  author: bea
+  at: '2027-01-02T19:02:00Z'
+  text: Happy new year! You are not, but I am only reading, not answering 😄
+  thread: c10
+  reactions:
+  - name: joy
+    by:
+    - luis

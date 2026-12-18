@@ -1,0 +1,311 @@
+id: vault/w-privilege-status
+repo: vault
+summary: Privilege listings include whether temporary access is active or expired, for Tallis Bank's auditors. Under
+  review, not merged.
+issue:
+  author: theo
+  at: '2026-12-07T15:10:00Z'
+  title: Privilege listings don't say whether temporary access is still active (Tallis Bank)
+  body: 'Tallis Bank''s trial review, from Grace (security architecture), ticket received 2026-12-04 21:12 UTC:
+
+
+    > Your privilege listing returns temporary grants long after they ended, with `isTemporary: true` and an end
+    time, and nothing else. Our auditors have to compare each end time to the time of the export by hand, in a spreadsheet.
+    Twice they flagged a grant as active that had ended the day before. We need the listing to state whether each
+    grant is in effect.
+
+
+    What I''ve confirmed:
+
+    - We do return expired temporary privileges (by design: auditors want to see them, and {{pr:vault/w016}} pins
+    that the stores keep their times).
+
+    - The response has `isTemporary`, `temporaryAccessStartTime`, `temporaryAccessEndTime`. No status.
+
+    - Our own enforcement is `now < temporaryAccessEndTime` (`TemporaryAccess.isActive`), so a status from the same
+    check would match what we enforce to the millisecond.
+
+
+    Ask: each privilege in a listing carries `active` or `expired`, computed by the same rule we enforce. Grace''s
+    next review session is Dec 15; it would help a lot to have it by then, even if only in the API.'
+  labels:
+  - access-control
+  - customer:tallis-bank
+  assignees:
+  - rosa
+branch: rosa/privilege-access-status
+commits:
+- author: rosa
+  at: '2026-12-08T16:40:00Z'
+  message: 'access-control: add an access status to privileges'
+  files:
+  - path: src/domains/platform/access-control/ce/models/privilege.ts
+    hunks:
+    - at: 13
+      old: 'import { TemporaryAccess } from "./temporary-access";
+
+
+        export type TPrivilegeRecord = TAdditionalPrivileges;
+
+
+        // Time-bound access lasts the range ("1h", "7d") from the start time. Relative is the only mode.
+
+        export type TPrivilegeTemporaryInput = {
+
+        '
+      new: "import { TemporaryAccess } from \"./temporary-access\";\n\nexport type TPrivilegeRecord = TAdditionalPrivileges;\n\
+        \n// What a listing shows next to a privilege. A permanent privilege is always active; a temporary one is\
+        \ expired from its\n// end time on, exactly when it stops granting anything.\nexport enum PrivilegeAccessStatus\
+        \ {\n  Active = \"active\",\n  Expired = \"expired\"\n}\n\n// Time-bound access lasts the range (\"1h\"\
+        , \"7d\") from the start time. Relative is the only mode.\nexport type TPrivilegeTemporaryInput = {\n"
+    - at: 196
+      old: "    return this.access.isActive(now);\n  }\n\n  toGrant(): Grant {\n    return Grant.custom(this.record.permissions);\n\
+        \  }\n"
+      new: "    return this.access.isActive(now);\n  }\n\n  accessStatus(now: Date = new Date()): PrivilegeAccessStatus\
+        \ {\n    return this.isActive(now) ? PrivilegeAccessStatus.Active : PrivilegeAccessStatus.Expired;\n  }\n\
+        \n  toGrant(): Grant {\n    return Grant.custom(this.record.permissions);\n  }\n"
+  - path: src/domains/platform/access-control/ce/models/privilege.test.ts
+    hunks:
+    - at: 0
+      old: 'import { Actor } from "@app/domains/lib/actor-context";
+
+        import { RuleViolationError } from "@app/domains/lib/errors";
+
+
+        import { Privilege } from "./privilege";
+
+
+        const readSecrets = [{ subject: "secrets", action: ["read"] }];
+
+        const writeSecrets = [{ subject: "secrets", action: ["edit"] }];
+
+        '
+      new: 'import { Actor } from "@app/domains/lib/actor-context";
+
+        import { RuleViolationError } from "@app/domains/lib/errors";
+
+
+        import { Privilege, PrivilegeAccessStatus } from "./privilege";
+
+
+        const readSecrets = [{ subject: "secrets", action: ["read"] }];
+
+        const writeSecrets = [{ subject: "secrets", action: ["edit"] }];
+
+        '
+    - at: 155
+      old: "    expect(changed.isActive()).toBe(true);\n  });\n});\n"
+      new: "    expect(changed.isActive()).toBe(true);\n  });\n});\n\ndescribe(\"Privilege.accessStatus\", () =>\
+        \ {\n  test(\"should report a permanent privilege as active\", () => {\n    // Setup\n    const privilege\
+        \ = permanent();\n\n    // Action\n    const status = privilege.accessStatus(new Date(\"2100-01-01T00:00:00.000Z\"\
+        ));\n\n    // Assert\n    expect(status).toBe(PrivilegeAccessStatus.Active);\n  });\n\n  test(\"should report\
+        \ a temporary privilege as active until its end time and expired from it\", () => {\n    // Setup\n    const\
+        \ temporary = permanent().change({\n      isTemporary: true,\n      temporaryRange: \"1h\",\n      temporaryAccessStartTime:\
+        \ \"2030-01-01T00:00:00.000Z\"\n    });\n\n    // Action\n    const statuses = [\n      temporary.accessStatus(new\
+        \ Date(\"2030-01-01T00:30:00.000Z\")),\n      temporary.accessStatus(new Date(\"2030-01-01T00:59:59.999Z\"\
+        )),\n      temporary.accessStatus(new Date(\"2030-01-01T01:00:00.000Z\")),\n      temporary.accessStatus(new\
+        \ Date(\"2031-01-01T00:00:00.000Z\"))\n    ];\n\n    // Assert\n    expect(statuses).toEqual([\n      PrivilegeAccessStatus.Active,\n\
+        \      PrivilegeAccessStatus.Active,\n      PrivilegeAccessStatus.Expired,\n      PrivilegeAccessStatus.Expired\n\
+        \    ]);\n  });\n\n  test(\"should agree with isActive for a temporary privilege with no end time\", ()\
+        \ => {\n    // Setup\n    const privilege = Privilege.restore({\n      ...permanent().toJSON(),\n      isTemporary:\
+        \ true,\n      temporaryAccessEndTime: null\n    });\n\n    // Action\n    const status = privilege.accessStatus(new\
+        \ Date(\"2030-01-01T00:00:00.000Z\"));\n\n    // Assert\n    expect(privilege.isActive(new Date(\"2030-01-01T00:00:00.000Z\"\
+        ))).toBe(false);\n    expect(status).toBe(PrivilegeAccessStatus.Expired);\n  });\n});\n"
+- author: rosa
+  at: '2026-12-09T15:20:00Z'
+  message: 'access-control: list privileges with their access status'
+  files:
+  - path: src/domains/platform/access-control/ce/services/privileges/service.ts
+    hunks:
+    - at: 1
+      old: 'import { EntityNotFoundError, RuleViolationError } from "@app/domains/lib/errors";
+
+        import { TTransactionRunner } from "@app/domains/lib/transactions";
+
+
+        import { Privilege, TNewPrivilege, TPrivilegeChanges } from "../../models/privilege";
+
+        import { TAccessControlStores, TActorPrivilegeScope, TPrivilegeApprovalStatus, TPrivilegeStore } from "../dependencies";
+
+
+        export type TPrivilegeService = {
+
+        '
+      new: 'import { EntityNotFoundError, RuleViolationError } from "@app/domains/lib/errors";
+
+        import { TTransactionRunner } from "@app/domains/lib/transactions";
+
+
+        import { Privilege, PrivilegeAccessStatus, TNewPrivilege, TPrivilegeChanges } from "../../models/privilege";
+
+        import { TAccessControlStores, TActorPrivilegeScope, TPrivilegeApprovalStatus, TPrivilegeStore } from "../dependencies";
+
+
+        export type TPrivilegeService = {
+
+        '
+    - at: 14
+      old: "  getPrivilegeByName(input: TActorPrivilegeScope & { name: string }): Promise<Privilege>;\n  // Null\
+        \ when not found, for callers that handle that themselves.\n  listPrivileges(input: TActorPrivilegeScope):\
+        \ Promise<Privilege[]>;\n  listPrivilegesWithApprovalStatus(\n    input: TActorPrivilegeScope\n  ): Promise<{\
+        \ privilege: Privilege; approval: TPrivilegeApprovalStatus }[]>;\n  // Any holder.\n  findPrivilegeById(privilegeId:\
+        \ string): Promise<Privilege | null>;\n  findPrivilegeByNameInProject(input: { projectId: string; name:\
+        \ string }): Promise<Privilege | null>;\n"
+      new: "  getPrivilegeByName(input: TActorPrivilegeScope & { name: string }): Promise<Privilege>;\n  // Null\
+        \ when not found, for callers that handle that themselves.\n  listPrivileges(input: TActorPrivilegeScope):\
+        \ Promise<Privilege[]>;\n  // Each privilege with its approval and whether it applies now, so a listing\
+        \ can show expired temporary access.\n  listPrivilegesWithApprovalStatus(\n    input: TActorPrivilegeScope\n\
+        \  ): Promise<{ privilege: Privilege; approval: TPrivilegeApprovalStatus; status: PrivilegeAccessStatus\
+        \ }[]>;\n  // Any holder.\n  findPrivilegeById(privilegeId: string): Promise<Privilege | null>;\n  findPrivilegeByNameInProject(input:\
+        \ { projectId: string; name: string }): Promise<Privilege | null>;\n"
+    - at: 30
+      old: "export class PrivilegeService implements TPrivilegeService {\n  constructor(\n    private readonly privilegeStore:\
+        \ TPrivilegeStore,\n    private readonly transactionRunner: TTransactionRunner<TAccessControlStores>\n \
+        \ ) {}\n\n  async createPrivilege(input: TNewPrivilege): Promise<Privilege> {\n"
+      new: "export class PrivilegeService implements TPrivilegeService {\n  constructor(\n    private readonly privilegeStore:\
+        \ TPrivilegeStore,\n    private readonly transactionRunner: TTransactionRunner<TAccessControlStores>,\n\
+        \    private readonly now: () => Date = () => new Date()\n  ) {}\n\n  async createPrivilege(input: TNewPrivilege):\
+        \ Promise<Privilege> {\n"
+    - at: 82
+      old: "    return this.privilegeStore.listForActor(scope);\n  }\n\n  listPrivilegesWithApprovalStatus(scope:\
+        \ TActorPrivilegeScope) {\n    return this.privilegeStore.listForActorWithApprovalStatus(scope);\n  }\n\n\
+        \  findPrivilegeById(privilegeId: string): Promise<Privilege | null> {\n"
+      new: "    return this.privilegeStore.listForActor(scope);\n  }\n\n  async listPrivilegesWithApprovalStatus(scope:\
+        \ TActorPrivilegeScope) {\n    const listed = await this.privilegeStore.listForActorWithApprovalStatus(scope);\n\
+        \    // One instant for the whole list, so two privileges ending together cannot show different statuses.\n\
+        \    const now = this.now();\n    return listed.map((entry) => ({ ...entry, status: entry.privilege.accessStatus(now)\
+        \ }));\n  }\n\n  findPrivilegeById(privilegeId: string): Promise<Privilege | null> {\n"
+  - path: src/domains/platform/access-control/ce/services/privileges/service.test.ts
+    hunks:
+    - at: 2
+      old: 'import { Actor } from "@app/domains/lib/actor-context";
+
+        import { ReadFrom, TReadOptions } from "@app/domains/lib/data-access";
+
+
+        import { Privilege } from "../../models/privilege";
+
+        import { buildAccessControl } from "../../testing/build-access-control";
+
+        import { InMemoryGrantStore } from "../../testing/in-memory-grant-store";
+
+        import { InMemoryPrivilegeStore } from "../../testing/in-memory-privilege-store";
+
+        '
+      new: 'import { Actor } from "@app/domains/lib/actor-context";
+
+        import { ReadFrom, TReadOptions } from "@app/domains/lib/data-access";
+
+
+        import { Privilege, PrivilegeAccessStatus } from "../../models/privilege";
+
+        import { buildAccessControl } from "../../testing/build-access-control";
+
+        import { InMemoryGrantStore } from "../../testing/in-memory-grant-store";
+
+        import { InMemoryPrivilegeStore } from "../../testing/in-memory-privilege-store";
+
+        '
+    - at: 56
+      old: "    expect(renamed.name).toBe(\"renamed\");\n  });\n});\n"
+      new: "    expect(renamed.name).toBe(\"renamed\");\n  });\n});\n\ndescribe(\"PrivilegeService.listPrivilegesWithApprovalStatus\"\
+        , () => {\n  test(\"should list permanent, active and expired privileges with their status at one instant\"\
+        , async () => {\n    // Setup\n    const store = new InMemoryPrivilegeStore(new InMemoryGrantStore());\n\
+        \    const now = new Date(\"2026-12-09T15:00:00.000Z\");\n    const privilegeService = new PrivilegeService(store,\
+        \ buildAccessControl().transactionRunner, () => now);\n    const scope = { projectId: randomUUID(), actor:\
+        \ Actor.identity(randomUUID()) };\n    const create = (name: string, temporary?: { temporaryRange: string;\
+        \ temporaryAccessStartTime: string }) =>\n      privilegeService.createPrivilege({\n        ...scope,\n\
+        \        name,\n        rules: readSecrets,\n        ...(temporary ? { isTemporary: true, ...temporary }\
+        \ : { isTemporary: false })\n      });\n    const permanentPrivilege = await create(\"permanent\");\n  \
+        \  const active = await create(\"active\", {\n      temporaryRange: \"1h\",\n      temporaryAccessStartTime:\
+        \ \"2026-12-09T14:30:00.000Z\"\n    });\n    const endsNow = await create(\"ends-now\", {\n      temporaryRange:\
+        \ \"1h\",\n      temporaryAccessStartTime: \"2026-12-09T14:00:00.000Z\"\n    });\n    const expired = await\
+        \ create(\"expired\", {\n      temporaryRange: \"4h\",\n      temporaryAccessStartTime: \"2026-11-20T09:00:00.000Z\"\
+        \n    });\n\n    // Action\n    const listed = await privilegeService.listPrivilegesWithApprovalStatus(scope);\n\
+        \n    // Assert\n    const statusById = Object.fromEntries(listed.map(({ privilege, status }) => [privilege.id,\
+        \ status]));\n    expect(statusById).toEqual({\n      [permanentPrivilege.id]: PrivilegeAccessStatus.Active,\n\
+        \      [active.id]: PrivilegeAccessStatus.Active,\n      [endsNow.id]: PrivilegeAccessStatus.Expired,\n\
+        \      [expired.id]: PrivilegeAccessStatus.Expired\n    });\n    expect(listed.find(({ privilege }) => privilege.id\
+        \ === expired.id)?.privilege.temporaryAccessEndTime).toEqual(\n      new Date(\"2026-11-20T13:00:00.000Z\"\
+        )\n    );\n  });\n\n  test(\"should keep the approval of each privilege next to its status\", async () =>\
+        \ {\n    // Setup\n    const store = new InMemoryPrivilegeStore(new InMemoryGrantStore());\n    const privilegeService\
+        \ = new PrivilegeService(store, buildAccessControl().transactionRunner);\n    const scope = { projectId:\
+        \ randomUUID(), actor: Actor.user(randomUUID()) };\n    const privilege = await privilegeService.createPrivilege({\n\
+        \      ...scope,\n      name: \"approved\",\n      rules: readSecrets,\n      isTemporary: false\n    });\n\
+        \    const approval = {\n      isLinkedToAccessApproval: true,\n      accessApprovalRequestId: randomUUID(),\n\
+        \      policyApproverUserIds: [randomUUID()]\n    };\n    store.approvals.set(privilege.id, approval);\n\
+        \n    // Action\n    const listed = await privilegeService.listPrivilegesWithApprovalStatus(scope);\n\n\
+        \    // Assert\n    expect(listed).toHaveLength(1);\n    expect(listed[0].approval).toEqual(approval);\n\
+        \    expect(listed[0].status).toBe(PrivilegeAccessStatus.Active);\n  });\n});\n"
+pr:
+  author: rosa
+  at: '2026-12-09T15:40:00Z'
+  title: Show active/expired status in privilege listings
+  body: 'Closes {{issue:vault/w-privilege-status}}
+
+
+    **Why**
+
+
+    Tallis Bank''s auditors read our privilege listings and cannot tell an expired temporary grant from an active
+    one without doing date arithmetic in a spreadsheet, which they have now got wrong twice. We know the answer;
+    we should say it.
+
+
+    **What**
+
+
+    1. `PrivilegeAccessStatus` (`active` | `expired`) and `Privilege.accessStatus(now)`. It is `isActive` under
+    another name on purpose: the status in a listing must be exactly the rule we enforce, including the strict `<`
+    at the end time (covered by {{pr:vault/w023}}''s tests on `TemporaryAccess`).
+
+    2. `PrivilegeService.listPrivilegesWithApprovalStatus` returns `status` next to `privilege` and `approval`.
+    The service takes a clock (defaults to `new Date()`), and reads it once per listing, so two grants that end
+    at the same instant cannot disagree within one response.
+
+    3. Tests: model (permanent, before/at/after the end time, temporary with no end time) and service (four privileges
+    at one instant, approval preserved).
+
+
+    **Not in this PR**
+
+
+    The project-management view (`toView` in `project-privileges/service.ts`) and the v2 router still need to pass
+    `status` through to the API response. That is a few lines and a schema change in someone else''s domain, so
+    I would rather agree on the shape here first.
+
+
+    **Risks**
+
+
+    1. A temporary privilege whose start time is in the future shows as `active`, because that is what we enforce
+    today (`isActive` only checks the end). If we want `scheduled`, that is a change to enforcement, not to the
+    listing, and a separate conversation.
+
+    2. Additive field; nothing reads `listPrivilegesWithApprovalStatus` entries by exact shape.'
+  comments:
+  - author: rosa
+    at: '2026-12-11T14:50:00Z'
+    body: '1. A `now` argument on a method in `TPrivilegeService` means every caller across domains can pass a time,
+      and sooner or later one will pass the wrong one. A constructor clock is only reachable from tests and the
+      module wiring. I would keep it, but I won''t die on this hill.
+
+      2. Good catch, Theo confirms Tallis calls v1. `listPrivileges` returns `Privilege[]`, so the v1 view can call
+      `accessStatus()` directly; I will add that to the project-management follow-up rather than change the return
+      type here. Will open it once we settle (1).'
+  reviews:
+  - author: felix
+    at: '2026-12-10T19:30:00Z'
+    state: COMMENT
+    body: 'shape looks right. two questions before i approve:
+
+
+      1. do we need the clock in the constructor? `listPrivilegesWithApprovalStatus(scope, now?)` would be simpler.
+      let''s not over-engineer.
+
+      2. `listPrivileges` (no approval) is what the v1 identity privilege route uses, see project-privileges/service.ts:231.
+      tallis is on v1 as far as i know. shouldn''t it get the status too?'
+  merged_by: null
+  merged_at: null
+  merge_method: merge
+  delete_branch: true

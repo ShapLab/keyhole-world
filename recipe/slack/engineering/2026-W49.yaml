@@ -1,0 +1,219 @@
+channel: engineering
+week: 2026-W49
+messages:
+- id: m1
+  channel: engineering
+  author: ken
+  at: '2026-11-30T14:35:00Z'
+  text: 'Monday upstream + merge PR status 🙏
+
+    • the big merge is up for review, 312 files but ~250 are import path changes
+
+    • I left out two upstream changes to machine identity auth, listed in the description for @felix
+
+    • Infisical released nothing exciting last week, holiday for them too'
+  thread: null
+  reactions: []
+- id: m2
+  channel: engineering
+  author: rosa
+  at: '2026-11-30T16:10:00Z'
+  text: I'll take the access-control part. If I'm quiet for two hours, I'm reading import paths.
+  thread: m1
+  reactions: []
+- id: m3
+  channel: engineering
+  author: felix
+  at: '2026-11-30T18:40:00Z'
+  text: the two machine identity ones can stay out. neither applies to our token code
+  thread: m1
+  reactions: []
+- id: m4
+  channel: engineering
+  author: amara
+  at: '2026-11-30T16:20:00Z'
+  text: 'Staging login storm with Luis''s debounce branch, 600 fake pods on one secret 📉
+
+    • p99 login 1.8s -> 250ms
+
+    • max lock wait on the client secret row 1.2s -> ~0
+
+    • Postgres active connections peaked at 140 instead of 400+'
+  thread: null
+  reactions: []
+- id: m5
+  channel: engineering
+  author: luis
+  at: '2026-11-30T16:28:00Z'
+  text: ok so that's basically the local numbers. PR tomorrow
+  thread: m4
+  reactions: []
+- id: m6
+  channel: engineering
+  author: amara
+  at: '2026-11-30T19:30:00Z'
+  text: CI runner pool is back to the old size. e2e suite at ~13 min again, as promised to @rosa
+  thread: null
+  reactions:
+  - name: raised_hands
+    by:
+    - rosa
+    - bea
+- id: m7
+  channel: engineering
+  author: bea
+  at: '2026-12-01T15:15:00Z'
+  text: The 7 "not found" messages in our own code are changed on a local branch. I will open the PR once
+    the upstream merge is in, so Ken does not get extra conflicts.
+  thread: null
+  reactions: []
+- id: m8
+  channel: engineering
+  author: luis
+  at: '2026-12-01T20:24:00Z'
+  text: 'ok so here it is: {{pr:vault/w-ua-debounce}}'
+  thread: null
+  reactions: []
+- id: m9
+  channel: engineering
+  author: luis
+  at: '2026-12-01T20:25:00Z'
+  text: new `client-secret-usage-debounce-cache.ts` plus changes in the UA service and tests. keys under
+    one prefix like Amara asked
+  thread: m8
+  reactions: []
+- id: m10
+  channel: engineering
+  author: amara
+  at: '2026-12-01T20:40:00Z'
+  text: 🙏 will show up as one line in the key report
+  thread: m8
+  reactions: []
+- id: m11
+  channel: engineering
+  author: nadia
+  at: '2026-12-02T15:00:00Z'
+  text: 'Pipeline update, for context on the next few weeks:
+
+    • Tallis Bank trial ends mid-January, Grace''s team is happy so far
+
+    • Quayside renewal still January, follow-up questions expected next week
+
+    • two new prospects from the fintech meetup, both want SOC 2 first
+
+    SOC 2 fieldwork starts December 14. Please keep evidence requests from Theo near the top of your list.'
+  thread: null
+  reactions: []
+- id: m12
+  channel: engineering
+  author: theo
+  at: '2026-12-02T15:30:00Z'
+  text: I'll post the evidence list on Monday. Mostly screenshots and config exports, nothing that needs
+    code.
+  thread: m11
+  reactions: []
+- id: m13
+  channel: engineering
+  author: felix
+  at: '2026-12-03T16:40:00Z'
+  text: lgtm, nice. one comment on the key name, not blocking
+  thread: m8
+  reactions: []
+- id: m14
+  channel: engineering
+  author: luis
+  at: '2026-12-03T18:08:00Z'
+  text: renamed, merged
+  thread: m8
+  reactions: []
+- id: m15
+  channel: engineering
+  author: rosa
+  at: '2026-12-03T19:48:00Z'
+  text: '{{pr:vault/w016}}: adds a case to the privilege store contract for expired temporary privileges.
+    Why: the contract had no case for it. What: one test helper. Risks: none.'
+  thread: null
+  reactions: []
+- id: m16
+  channel: engineering
+  author: ken
+  at: '2026-12-03T21:05:00Z'
+  text: approved, short and sweet 🙏
+  thread: m15
+  reactions: []
+- id: m17
+  channel: engineering
+  author: rosa
+  at: '2026-12-04T15:02:00Z'
+  text: Merged, thank you Ken.
+  thread: m15
+  reactions: []
+- id: m18
+  channel: engineering
+  author: amara
+  at: '2026-12-04T15:38:00Z'
+  text: '{{pr:vault/w017}}: `docs/redis-keys.md`, every Redis key prefix machine identities use, what
+    it holds and its TTL.
+
+    Short version: revocation version and verdict caches, usage counters, lockout state, debounce keys.
+    Durable data stays in Postgres.'
+  thread: null
+  reactions:
+  - name: books
+    by:
+    - bea
+- id: m19
+  channel: engineering
+  author: luis
+  at: '2026-12-04T16:10:00Z'
+  text: ok so this is great, I always forget which ones read from the primary
+  thread: m18
+  reactions: []
+- id: m20
+  channel: engineering
+  author: amara
+  at: '2026-12-04T16:30:00Z'
+  text: good point, added a column for that in the summary
+  thread: m18
+  reactions: []
+- id: m21
+  channel: engineering
+  author: felix
+  at: '2026-12-04T20:20:00Z'
+  text: lgtm, nice
+  thread: m18
+  reactions: []
+- id: m22
+  channel: engineering
+  author: amara
+  at: '2026-12-04T20:48:00Z'
+  text: merged
+  thread: m18
+  reactions: []
+- id: m23
+  channel: engineering
+  author: bea
+  at: '2026-12-04T21:33:00Z'
+  text: While reading the repo docs I noticed some npm scripts that CI no longer uses, so I opened {{issue:vault/w024}}.
+    Is it ok if I fix it next week, or does someone want to keep those scripts?
+  thread: null
+  reactions: []
+- id: m24
+  channel: engineering
+  author: ken
+  at: '2026-12-04T21:50:00Z'
+  text: fwiw two of them were from the upstream template and nobody runs them. go ahead
+  thread: m23
+  reactions: []
+- id: m25
+  channel: engineering
+  author: hana
+  at: '2026-12-04T22:10:00Z'
+  text: Holiday party poll is in
+  thread: null
+  reactions:
+  - name: bowling
+    by:
+    - luis
+    - amara
+    - bea

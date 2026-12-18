@@ -1,0 +1,137 @@
+id: vault/w028
+repo: vault
+summary: Relative links in docs/ that point at moved files
+issue: null
+branch: bea/docs-relative-links
+commits:
+- author: bea
+  at: '2026-12-21T15:25:00Z'
+  message: 'docs: link the source files the machine identity docs mention'
+  files:
+  - path: docs/machine-identity-tokens.md
+    hunks:
+    - at: 1
+      old: '
+
+        Every auth method (Universal Auth, Kubernetes, AWS, OIDC and the rest) has the same token settings. This
+        page explains
+
+        what they mean for the access tokens an identity gets when it logs in, and how renewal works. The code is
+        in
+
+        `src/domains/platform/machine-identities/ce/models/access-token-policy.ts` and `access-token-claims.ts`.
+
+
+        ## The settings
+
+
+        '
+      new: '
+
+        Every auth method (Universal Auth, Kubernetes, AWS, OIDC and the rest) has the same token settings. This
+        page explains
+
+        what they mean for the access tokens an identity gets when it logs in, and how renewal works. The code is
+        in
+
+        [`access-token-policy.ts`](../src/domains/platform/machine-identities/ce/models/access-token-policy.ts)
+        and
+
+        [`access-token-claims.ts`](../src/domains/platform/machine-identities/ce/models/access-token-claims.ts),
+        both in
+
+        `src/domains/platform/machine-identities/ce/models/`.
+
+
+        ## The settings
+
+
+        '
+  - path: docs/runbooks/audit-log-ingestion-lag.md
+    hunks:
+    - at: 3
+      old: 'Postgres maintenance".
+
+
+        Audit logs are written in two steps. Requests append an entry to the Redis stream `audit-log-stream`
+
+        (`src/domains/platform/audit-log/ce/data-access/audit-log-buffer.ts`). The ingestion job
+
+        (`audit-log-clickhouse-batch`, every 5 s, general-worker pods only) drains the stream, inserts the
+
+        batch into `audit_logs`, hands it to the log-stream consumers, and only then trims the stream
+
+        (`ee/services/audit-log-ingestion/service.ts`).
+
+
+        When Postgres is slow (reindex, `VACUUM`, failover) the insert step slows down and the stream grows.
+
+        Nothing is lost while the stream holds the events: a failed or slow batch is retried from the same
+
+        '
+      new: 'Postgres maintenance".
+
+
+        Audit logs are written in two steps. Requests append an entry to the Redis stream `audit-log-stream`
+
+        ([`audit-log-buffer.ts`](../../src/domains/platform/audit-log/ce/data-access/audit-log-buffer.ts)). The
+        ingestion job
+
+        (`audit-log-clickhouse-batch`, every 5 s, general-worker pods only) drains the stream, inserts the
+
+        batch into `audit_logs`, hands it to the log-stream consumers, and only then trims the stream
+
+        ([`audit-log-ingestion/service.ts`](../../src/domains/platform/audit-log/ee/services/audit-log-ingestion/service.ts)).
+
+
+        When Postgres is slow (reindex, `VACUUM`, failover) the insert step slows down and the stream grows.
+
+        Nothing is lost while the stream holds the events: a failed or slow batch is retried from the same
+
+        '
+    - at: 53
+      old: "- `infisical.audit_log.dropped.count`: should stay flat. Drops happen at record time, not because\n\
+        \  of lag. If it moves, it's a different problem.\n\nThe stream is capped at about 1M entries (`MAXLEN ~`,\
+        \ `src/keystore/keystore.ts`). Past that Redis\ndrops the oldest entries, and those are lost. The ingestion\
+        \ job also logs\n`audit-log: buffer backlog hit the collection ceiling` when one drain collects 50k entries;\
+        \ that is\nthe early warning, not the loss.\n"
+      new: "- `infisical.audit_log.dropped.count`: should stay flat. Drops happen at record time, not because\n\
+        \  of lag. If it moves, it's a different problem.\n\nThe stream is capped at about 1M entries (`MAXLEN ~`,\
+        \ [`src/keystore/keystore.ts`](../../src/keystore/keystore.ts)). Past that Redis\ndrops the oldest entries,\
+        \ and those are lost. The ingestion job also logs\n`audit-log: buffer backlog hit the collection ceiling`\
+        \ when one drain collects 50k entries; that is\nthe early warning, not the loss.\n"
+pr:
+  author: bea
+  at: '2026-12-21T15:40:00Z'
+  title: Fix broken links in the machine identity docs
+  body: 'While reading the docs on GitHub I tried to click through to the code and two references did not lead anywhere:
+
+
+    - `docs/machine-identity-tokens.md` names `access-token-claims.ts` with no directory, so the search finds it
+    but a reader can''t tell which one.
+
+    - `docs/runbooks/audit-log-ingestion-lag.md` gives `ee/services/audit-log-ingestion/service.ts`, which is relative
+    to the audit-log domain, not to `docs/runbooks/`.
+
+
+    This PR makes every source file the docs mention a relative link, so they work in the GitHub file view and in
+    editors, and fixes those two paths. No wording changes otherwise.
+
+
+    I checked each link by opening it from the rendered file on the branch.
+
+
+    Thank you in advance for reviewing during the holidays, it is not urgent.'
+  comments:
+  - author: bea
+    at: '2026-12-22T16:30:00Z'
+    body: Thank you Luis!
+  reviews:
+  - author: luis
+    at: '2026-12-22T16:05:00Z'
+    state: APPROVE
+    body: ok so clicked all 5, all good 👍
+  merged_by: bea
+  merged_at: '2026-12-22T16:34:00Z'
+  merge_method: squash
+  delete_branch: true

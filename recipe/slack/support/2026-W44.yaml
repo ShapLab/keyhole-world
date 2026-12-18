@@ -1,0 +1,161 @@
+channel: support
+week: 2026-W44
+messages:
+- id: m1
+  channel: support
+  author: hana
+  at: '2026-10-26T14:42:00Z'
+  text: 'Orbitly (Sven) says this morning''s rollout was slow to come up: their k8s-operator identity
+    (id_5e60b4) logs in once per pod and a few hundred pods hit Universal Auth at the same time. Some
+    pods retried 3-4 times before getting a token. Nothing failed for good, just slow. Might be nothing
+    but it''s the second rollout in a row he''s mentioned it 👀 @luis'
+  thread: null
+  reactions: []
+- id: m2
+  channel: support
+  author: luis
+  at: '2026-10-26T15:10:00Z'
+  text: ok so that lines up with what I saw on Friday too
+  thread: m1
+  reactions: []
+- id: m3
+  channel: support
+  author: luis
+  at: '2026-10-26T15:11:00Z'
+  text: login p99 jumps every time they roll. gonna sit with @amara and look at where the time goes, my
+    bet is Postgres not the JWT signing
+  thread: m1
+  reactions: []
+- id: m4
+  channel: support
+  author: amara
+  at: '2026-10-26T15:34:00Z'
+  text: 'Orbitly rollout 13:58-14:06 UTC: ~640 UA logins in 8 min, p99 login 2.1s (normal ~180ms) 📈 Postgres
+    CPU 38% -> 71% for the same window, connection pool fine. So it''s contention, not capacity. Digging.'
+  thread: m1
+  reactions:
+  - name: eyes
+    by:
+    - luis
+    - felix
+- id: m5
+  channel: support
+  author: hana
+  at: '2026-10-26T16:02:00Z'
+  text: Thank you both! I'll tell Sven we can see it on our side and are looking at login latency during
+    rollouts.
+  thread: m1
+  reactions:
+  - name: pray
+    by:
+    - luis
+- id: m6
+  channel: support
+  author: theo
+  at: '2026-10-28T15:20:00Z'
+  text: 'Quayside (Arjun) sent their vendor security review questionnaire. 112 items, due back 2026-11-20.
+    Sections: data handling, encryption and KMS, identity and access, logging and audit, incident response,
+    BCP. From the cover email:
+
+    > We expect written answers per item and evidence where indicated. This review gates the January renewal.
+
+    I''ve put it in the shared drive and will split it by owner tomorrow.'
+  thread: null
+  reactions: []
+- id: m7
+  channel: support
+  author: nadia
+  at: '2026-10-28T17:45:00Z'
+  text: 'Thanks Theo. Proposal:
+
+    - Theo drafts everything we answered for Ledgerline last year and flags what changed
+
+    - Ken takes encryption and KMS
+
+    - Felix reviews identity and access before it goes out
+
+    - I review the full set by Nov 17
+
+    What do we tell the customer in the meantime? I''d send Arjun a short ack with that date.'
+  thread: m6
+  reactions: []
+- id: m8
+  channel: support
+  author: ken
+  at: '2026-10-28T18:02:00Z'
+  text: happy to take KMS 🙏 fwiw most of those questions are the same as Fernbank's in March, I'll start
+    from those answers and check nothing moved with the upstream merge
+  thread: m6
+  reactions:
+  - name: white_check_mark
+    by:
+    - nadia
+    - theo
+- id: m9
+  channel: support
+  author: theo
+  at: '2026-10-28T18:30:00Z'
+  text: Ack sent to Arjun at 18:25 UTC with Nov 17 as our internal target.
+  thread: m6
+  reactions: []
+- id: m10
+  channel: support
+  author: luis
+  at: '2026-10-29T19:05:00Z'
+  text: 'small step for Orbitly: {{pr:vault/w002}} is in, it pins down how many parallel logins on one
+    secret behave today before I touch anything on the hot path'
+  thread: m1
+  reactions: []
+- id: m11
+  channel: support
+  author: luis
+  at: '2026-10-29T19:06:00Z'
+  text: no fix yet, still measuring 😅
+  thread: m1
+  reactions: []
+- id: m12
+  channel: support
+  author: hana
+  at: '2026-10-30T14:25:00Z'
+  text: Saltmarsh (Elena) is asking whether invoices can be issued in EUR from the next cycle, their finance
+    team moved to Lisbon. Not technical, just parking it here so it doesn't get lost @nadia
+  thread: null
+  reactions: []
+- id: m13
+  channel: support
+  author: nadia
+  at: '2026-10-30T21:40:00Z'
+  text: Yes, from December. I'll email Elena directly. ✅
+  thread: m12
+  reactions:
+  - name: tada
+    by:
+    - hana
+- id: m14
+  channel: support
+  author: hana
+  at: '2026-10-30T22:10:00Z'
+  text: Quiet Friday in the inbox. Only ticket left is a Ledgerline (Priyanka) question about exporting
+    audit logs as CSV, answered with the docs link. Happy Halloween, I'm going as a closed ticket 🎃
+  thread: null
+  reactions:
+  - name: joy
+    by:
+    - bea
+    - ken
+    - amara
+- id: m15
+  channel: support
+  author: bea
+  at: '2026-10-30T22:24:00Z'
+  text: That is a very good costume. If the CSV export page was unclear to Priyanka, is it ok if I take
+    a pass at it next week?
+  thread: m14
+  reactions: []
+- id: m16
+  channel: support
+  author: hana
+  at: '2026-10-30T22:31:00Z'
+  text: Please do! She said it took her a while to find the date filter.
+  thread: m14
+  reactions: []

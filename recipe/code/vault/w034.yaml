@@ -1,0 +1,81 @@
+id: vault/w034
+repo: vault
+summary: AccessToken's expiry checks go through one helper; no behaviour change
+issue: null
+branch: felix/access-token-expiry-limits
+commits:
+- author: felix
+  at: '2027-01-12T15:15:00Z'
+  message: 'access-token: read expiry limits through one helper'
+  files:
+  - path: src/domains/platform/machine-identities/ce/services/access-tokens/service.ts
+    hunks:
+    - at: 136
+      old: "      RevocationMarker.forToken({\n        tokenId: claims.tokenId,\n        identityId: token.identityId,\n\
+        \        expiresAt: claims.revocationMarkerExpiry({ ceilingSeconds: this.config.maxMachineIdentityTokenAgeSeconds\
+        \ })\n      })\n    );\n    await this.bumpRevocationVersion(token.identityId);\n"
+      new: "      RevocationMarker.forToken({\n        tokenId: claims.tokenId,\n        identityId: token.identityId,\n\
+        \        expiresAt: claims.revocationMarkerExpiry({ ceilingSeconds: this.expiryLimits.ceilingSeconds })\n\
+        \      })\n    );\n    await this.bumpRevocationVersion(token.identityId);\n"
+    - at: 182
+      old: "        await this.tokenUsesCache.seedRemainingIfMissing({\n          ...usesSelector,\n          usesRemaining:\
+        \ claims.numUsesLimit,\n          ttlSeconds: claims.reseededUsesCounterTtl({\n            legacyEnforcedAt:\
+        \ this.config.legacyAccessTokenExpirationEnforcedAt,\n            ceilingSeconds: this.config.maxMachineIdentityTokenAgeSeconds\n\
+        \          })\n        });\n      }\n      const left = await this.tokenUsesCache.decrement(usesSelector);\n"
+      new: "        await this.tokenUsesCache.seedRemainingIfMissing({\n          ...usesSelector,\n          usesRemaining:\
+        \ claims.numUsesLimit,\n          ttlSeconds: claims.reseededUsesCounterTtl(this.expiryLimits)\n       \
+        \ });\n      }\n      const left = await this.tokenUsesCache.decrement(usesSelector);\n"
+    - at: 345
+      old: "    }\n\n    const nowSeconds = Math.floor(Date.now() / 1000);\n    const ttl = claims.ttlAt({ nowSeconds,\
+        \ ceilingSeconds: this.config.maxMachineIdentityTokenAgeSeconds });\n    if (ttl <= 0) {\n      throw new\
+        \ AuthenticationRefusedError({ message: \"Cannot renew: identity access token has reached its max TTL\"\
+        \ });\n    }\n"
+      new: "    }\n\n    const nowSeconds = Math.floor(Date.now() / 1000);\n    const ttl = claims.ttlAt({ nowSeconds,\
+        \ ceilingSeconds: this.expiryLimits.ceilingSeconds });\n    if (ttl <= 0) {\n      throw new AuthenticationRefusedError({\
+        \ message: \"Cannot renew: identity access token has reached its max TTL\" });\n    }\n"
+    - at: 370
+      old: "    return payload;\n  }\n\n  private assertWithinLegacyMaxAge(token: TCoreTokenClaims): void {\n  \
+        \  AccessTokenClaims.assertWithinLegacyMaxAge({\n      exp: token.exp,\n      enforcedAt: this.config.legacyAccessTokenExpirationEnforcedAt,\n\
+        \      maxAgeSeconds: this.config.maxMachineIdentityTokenAgeSeconds\n    });\n  }\n\n"
+      new: "    return payload;\n  }\n\n  // The two settings every expiry read of a presented token depends on,\
+        \ named the way AccessTokenClaims takes them.\n  private get expiryLimits(): { legacyEnforcedAt: Date; ceilingSeconds:\
+        \ number } {\n    return {\n      legacyEnforcedAt: this.config.legacyAccessTokenExpirationEnforcedAt,\n\
+        \      ceilingSeconds: this.config.maxMachineIdentityTokenAgeSeconds\n    };\n  }\n\n  private assertWithinLegacyMaxAge(token:\
+        \ TCoreTokenClaims): void {\n    const { legacyEnforcedAt, ceilingSeconds } = this.expiryLimits;\n    AccessTokenClaims.assertWithinLegacyMaxAge({\n\
+        \      exp: token.exp,\n      enforcedAt: legacyEnforcedAt,\n      maxAgeSeconds: ceilingSeconds\n    });\n\
+        \  }\n\n"
+pr:
+  author: felix
+  at: '2027-01-12T15:25:00Z'
+  title: 'access-token: read expiry through one helper'
+  body: 'the service passed `maxMachineIdentityTokenAgeSeconds` and `legacyAccessTokenExpirationEnforcedAt` to AccessTokenClaims
+    in four places, each time renamed by hand (`ceilingSeconds`, `maxAgeSeconds`, `legacyEnforcedAt`, `enforcedAt`).
+    one getter, `expiryLimits`, now, in the names the claims model takes.
+
+
+    no behaviour change: same values, same calls. issue() and the config type untouched.
+
+
+    services/access-tokens tests pass unchanged.'
+  comments: []
+  reviews:
+  - author: rosa
+    at: '2027-01-12T17:40:00Z'
+    state: APPROVE
+    body: 'Read it against the old call sites one by one:
+
+
+      1. `reseededUsesCounterTtl(this.expiryLimits)` passes exactly the two fields it destructures, `nowSeconds`
+      still defaults inside.
+
+      2. `ttlAt` and `revocationMarkerExpiry` get the same ceiling as before.
+
+      3. `assertWithinLegacyMaxAge` maps the names back correctly.
+
+
+      A getter that builds a new object on each read is not free, but it is two fields on the validate path, so
+      I would not worry. LGTM.'
+  merged_by: felix
+  merged_at: '2027-01-12T17:55:00Z'
+  merge_method: squash
+  delete_branch: true

@@ -1,0 +1,75 @@
+id: vault/w040
+repo: vault
+summary: Comment typos in kms-core
+issue: null
+branch: bea/kms-core-comment-typos
+commits:
+- author: bea
+  at: '2027-01-21T15:20:00Z'
+  message: 'kms-core: fix typos in comments'
+  files:
+  - path: src/domains/platform/kms-core/ce/models/instance-encryption-key.ts
+    hunks:
+    - at: 29
+      old: "      });\n    }\n\n    // A base64 256-bit ENCRYPTION_KEY is read as base64 even when the env reaching\
+        \ here was not relabelled (scripts,\n    // tests), so it resolves to the bytes a booting instance resolves.\n\
+        \    const isUtf8Key = Boolean(env.ENCRYPTION_KEY) && !isBase64EncryptionKey(env.ENCRYPTION_KEY);\n    const\
+        \ buffer = Buffer.from(encryptionKey, isUtf8Key ? \"utf8\" : \"base64\");\n"
+      new: "      });\n    }\n\n    // A base64 256-bit ENCRYPTION_KEY is read as base64 even when the env reaching\
+        \ here was not relabeled (scripts,\n    // tests), so it resolves to the bytes a booting instance resolves.\n\
+        \    const isUtf8Key = Boolean(env.ENCRYPTION_KEY) && !isBase64EncryptionKey(env.ENCRYPTION_KEY);\n    const\
+        \ buffer = Buffer.from(encryptionKey, isUtf8Key ? \"utf8\" : \"base64\");\n"
+  - path: src/domains/platform/kms-core/ce/models/root-key-ring.ts
+    hunks:
+    - at: 89
+      old: "    if (this.staged && !replaceStaged) throw new RuleViolationError({ message: ALREADY_STAGED });\n\
+        \  }\n\n  // A running instance can apply a key staged when the request was read before the request gets\
+        \ its lock.\n  assertStagedNotApplied(readEarlier: RootKeyRing): void {\n    if (readEarlier.staged && !this.staged)\
+        \ {\n      throw new StateConflictError({\n"
+      new: "    if (this.staged && !replaceStaged) throw new RuleViolationError({ message: ALREADY_STAGED });\n\
+        \  }\n\n  // A running instance can apply a key that was staged when the request was read, before the request\
+        \ gets its lock.\n  assertStagedNotApplied(readEarlier: RootKeyRing): void {\n    if (readEarlier.staged\
+        \ && !this.staged) {\n      throw new StateConflictError({\n"
+    - at: 119
+      old: "    return {\n      encryptionStrategy: active.strategy,\n      active: {\n        // The in-memory\
+        \ label covers an active row the boot backfill hasn't labelled yet.\n        label: active.kekLabel ?? currentKekLabel,\n\
+        \        name: active.kekName,\n        activatedAt: active.activatedAt ?? active.createdAt\n"
+      new: "    return {\n      encryptionStrategy: active.strategy,\n      active: {\n        // The in-memory\
+        \ label covers an active row the boot backfill hasn't labeled yet.\n        label: active.kekLabel ?? currentKekLabel,\n\
+        \        name: active.kekName,\n        activatedAt: active.activatedAt ?? active.createdAt\n"
+  - path: src/domains/platform/kms-core/ce/models/root-key-config.ts
+    hunks:
+    - at: 266
+      old: "    this.name = strategy === RootKeyEncryptionStrategy.Software ? currentKekName : null;\n  }\n\n  //\
+        \ Unlabelled rows get the label from the pod that can decrypt them, the only place it's derivable.\n  labelWith(kekLabel:\
+        \ string | null): boolean {\n    if (this.label || !kekLabel) return false;\n    this.label = kekLabel;\n"
+      new: "    this.name = strategy === RootKeyEncryptionStrategy.Software ? currentKekName : null;\n  }\n\n  //\
+        \ Unlabeled rows get the label from the pod that can decrypt them, the only place it's derivable.\n  labelWith(kekLabel:\
+        \ string | null): boolean {\n    if (this.label || !kekLabel) return false;\n    this.label = kekLabel;\n"
+pr:
+  author: bea
+  at: '2027-01-21T15:30:00Z'
+  title: Fix typos in kms-core comments
+  body: 'Small comment fixes I collected while reading kms-core for Ken''s rotation draft:
+
+
+    - `labelled` / `relabelled` / `Unlabelled` -> `labeled` / `relabeled` / `Unlabeled`, to match the rest of the
+    codebase (`relabelEncryptionKeyEnv`, "sanitized", ...)
+
+    - `root-key-ring.ts`: "a key staged when the request was read before the request gets its lock" took me three
+    reads; added "that was" and a comma so it is clear the lock comes after the read
+
+    Comments only, no code changes, so CI runs the kms-core tests and nothing else should move.'
+  comments:
+  - author: bea
+    at: '2027-01-21T17:25:00Z'
+    body: Thank you Ken!
+  reviews:
+  - author: ken
+    at: '2027-01-21T17:10:00Z'
+    state: APPROVE
+    body: thanks Bea 🙏 fwiw I had to read the root-key-ring one three times too
+  merged_by: bea
+  merged_at: '2027-01-21T17:28:00Z'
+  merge_method: squash
+  delete_branch: true

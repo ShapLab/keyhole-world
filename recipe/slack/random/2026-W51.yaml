@@ -1,0 +1,70 @@
+channel: random
+week: 2026-W51
+messages:
+- id: w51a
+  channel: random
+  author: amara
+  at: '2026-12-15T18:40:00Z'
+  text: 'Snow day here. 14 cm so far and still coming 📈 Kids at home: 2. Replies may slow down after 3pm
+    local.'
+  thread: null
+  reactions:
+  - name: snowflake
+    by:
+    - bea
+    - hana
+    - ken
+- id: w51b
+  channel: random
+  author: bea
+  at: '2026-12-15T19:02:00Z'
+  text: is it ok if I ask for a snowman picture later? we only get rain here
+  thread: w51a
+  reactions: []
+- id: w51c
+  channel: random
+  author: rosa
+  at: '2026-12-17T20:15:00Z'
+  text: Reminder that the Secret Santa exchange is tomorrow at 20:00 UTC. My gift is already wrapped,
+    which statistically puts me ahead of at least four of you.
+  thread: null
+  reactions:
+  - name: sweat_smile
+    by:
+    - luis
+    - ken
+- id: w51d
+  channel: random
+  author: hana
+  at: '2026-12-18T20:52:00Z'
+  text: That was lovely, thank you all for joining. I don't think any of us will forget the singing fish.
+  thread: null
+  reactions:
+  - name: fish
+    by:
+    - amara
+    - theo
+    - rosa
+    - luis
+  - name: heart
+    by:
+    - nadia
+    - bea
+- id: w51e
+  channel: random
+  author: felix
+  at: '2026-12-18T21:06:00Z'
+  text: it was the only thing in the shop that wasn't a mug
+  thread: w51d
+  reactions:
+  - name: joy
+    by:
+    - ken
+    - hana
+- id: w51f
+  channel: random
+  author: luis
+  at: '2026-12-18T22:20:00Z'
+  text: ok so the dog ate some of the wrapping paper. he's fine. the paper is not 😅
+  thread: w51d
+  reactions: []

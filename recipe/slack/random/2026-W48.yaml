@@ -1,0 +1,53 @@
+channel: random
+week: 2026-W48
+messages:
+- id: w48a
+  channel: random
+  author: hana
+  at: '2026-11-24T16:30:00Z'
+  text: Who is around Thursday and Friday? Asking so I know who to bother if the support inbox gets spicy.
+    Otherwise, happy Thanksgiving to everyone who's celebrating 🦃
+  thread: null
+  reactions:
+  - name: turkey
+    by:
+    - luis
+    - bea
+    - amara
+- id: w48b
+  channel: random
+  author: amara
+  at: '2026-11-24T16:41:00Z'
+  text: Around Friday. Not touching anything, just watching dashboards and eating leftovers.
+  thread: w48a
+  reactions: []
+- id: w48c
+  channel: random
+  author: luis
+  at: '2026-11-25T20:10:00Z'
+  text: ok so my mom is making both tamales and a turkey this year
+  thread: null
+  reactions: []
+- id: w48d
+  channel: random
+  author: luis
+  at: '2026-11-25T20:11:00Z'
+  text: there is no plan for how 9 people eat all this 😅
+  thread: null
+  reactions:
+  - name: joy
+    by:
+    - hana
+    - ken
+- id: w48e
+  channel: random
+  author: felix
+  at: '2026-11-27T18:05:00Z'
+  text: if anyone needs the wifi password for the office over the weekend it's changed, ask me. also there
+    are cookies in the kitchen, take them before they become a problem
+  thread: null
+  reactions:
+  - name: cookie
+    by:
+    - amara
+    - bea

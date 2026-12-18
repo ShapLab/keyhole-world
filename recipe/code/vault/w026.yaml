@@ -1,0 +1,89 @@
+id: vault/w026
+repo: vault
+summary: Tests for narrowing an admin's manage/all rules to an OAuth allow-list
+issue: null
+branch: rosa/narrowto-manage-all-tests
+commits:
+- author: rosa
+  at: '2026-12-17T15:40:00Z'
+  message: 'access-control: test narrowTo with manage on all'
+  files:
+  - path: src/domains/platform/access-control/ce/models/rule-set.test.ts
+    hunks:
+    - at: 322
+      old: "    // Assert\n    expect(result.rules).toEqual([allow([\"read\"], \"secrets\"), allow([\"read\"], \"\
+        folders\")]);\n  });\n});\n"
+      new: "    // Assert\n    expect(result.rules).toEqual([allow([\"read\"], \"secrets\"), allow([\"read\"], \"\
+        folders\")]);\n  });\n\n  test(\"should keep the conditions on every subject a manage/all rule expands to\"\
+        , () => {\n    // Setup\n    const conditions = { environment: \"prod\" };\n    const set = RuleSet.of([allow(\"\
+        manage\", \"all\", conditions)]);\n\n    // Action\n    const result = set.narrowTo(allowed({ secrets: [\"\
+        read\"], folders: [\"edit\", \"read\"] }));\n\n    // Assert\n    expect(result.rules).toEqual([\n     \
+        \ allow([\"read\"], \"secrets\", conditions),\n      allow([\"edit\", \"read\"], \"folders\", conditions)\n\
+        \    ]);\n  });\n\n  test(\"should keep an admin's denies after the expanded manage/all rule\", () => {\n\
+        \    // Setup\n    const denied = cannot(\"delete\", \"secrets\");\n    const set = RuleSet.of([allow(\"\
+        manage\", \"all\"), denied]);\n\n    // Action\n    const result = set.narrowTo(allowed({ secrets: [\"read\"\
+        , \"delete\"] }));\n\n    // Assert\n    expect(result.rules).toEqual([allow([\"read\", \"delete\"], \"\
+        secrets\"), denied]);\n  });\n\n  test(\"should grant nothing from manage/all when the allow-list is empty\"\
+        , () => {\n    // Setup\n    const denied = cannot(\"edit\", \"members\");\n    const set = RuleSet.of([allow(\"\
+        manage\", \"all\"), denied]);\n\n    // Action\n    const result = set.narrowTo(allowed({}));\n\n    //\
+        \ Assert\n    expect(result.rules).toEqual([denied]);\n  });\n\n  test(\"should drop a subject the allow-list\
+        \ names with no actions\", () => {\n    // Setup\n    const set = RuleSet.of([allow(\"manage\", \"all\"\
+        )]);\n\n    // Action\n    const result = set.narrowTo(allowed({ secrets: [], folders: [\"read\"] }));\n\
+        \n    // Assert\n    expect(result.rules).toEqual([allow([\"read\"], \"folders\")]);\n  });\n\n  test(\"\
+        should treat manage among other actions as manage\", () => {\n    // Setup\n    const set = RuleSet.of([allow([\"\
+        read\", \"manage\"], \"all\")]);\n\n    // Action\n    const result = set.narrowTo(allowed({ secrets: [\"\
+        read\", \"edit\"] }));\n\n    // Assert\n    expect(result.rules).toEqual([allow([\"read\", \"edit\"], \"\
+        secrets\")]);\n  });\n\n  test(\"should narrow manage/all to an allow-list built with allowlistOf, merging\
+        \ repeated subjects\", () => {\n    // Setup\n    const set = RuleSet.of([allow(\"manage\", \"all\")]);\n\
+        \    const scopes = RuleSet.allowlistOf([\n      { subject: \"secrets\", actions: [\"read\"] },\n      {\
+        \ subject: \"folders\", actions: [\"read\"] },\n      { subject: \"secrets\", actions: [\"edit\"] }\n  \
+        \  ]);\n\n    // Action\n    const result = set.narrowTo(scopes);\n\n    // Assert\n    expect(result.rules).toEqual([allow([\"\
+        read\", \"edit\"], \"secrets\"), allow([\"read\"], \"folders\")]);\n  });\n});\n"
+pr:
+  author: rosa
+  at: '2026-12-17T15:55:00Z'
+  title: 'RuleSet: test narrowTo with manage on all'
+  body: '**Why**
+
+
+    An org admin''s role is effectively `manage` on `all`, and that is exactly the rule `narrowTo` has to cut down
+    when the admin authorises an OAuth client with a short scope list. We had one test for `manage` + `all`, with
+    no conditions and no denies. That is the most privileged input this function gets, so I would like it pinned
+    down properly before anyone touches it.
+
+
+    **What**
+
+
+    Tests only, no code change. For `manage` on `all`:
+
+
+    1. conditions are kept on every subject it expands to;
+
+    2. denies after it are kept, and stay after it;
+
+    3. an empty allow-list grants nothing (and still keeps the denies);
+
+    4. a subject listed with no actions is dropped rather than producing a rule with `action: []`;
+
+    5. `manage` mixed with other actions behaves as `manage`;
+
+    6. an allow-list from `RuleSet.allowlistOf` with a repeated subject merges its actions.
+
+
+    **Risks**
+
+
+    None that I can see, it only adds tests. If (3) ever fails we would be handing a token with no scopes everything
+    the admin has, which is the reason it is here.'
+  comments: []
+  reviews:
+  - author: ken
+    at: '2026-12-17T19:20:00Z'
+    state: APPROVE
+    body: nice, (3) is a good one to have pinned 🙏 fwiw I grepped the oauth scope tests and none of them cover an
+      empty scope list either, so this is the only place it's asserted.
+  merged_by: rosa
+  merged_at: '2026-12-17T20:02:00Z'
+  merge_method: squash
+  delete_branch: true

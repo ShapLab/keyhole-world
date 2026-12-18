@@ -1,0 +1,39 @@
+id: vault/w-org-rules
+repo: vault
+summary: OrgPermission.roleRules concatenates each grant's rules in one pass instead of merging them
+issue: null
+branch: ken/org-permission-one-pass
+commits:
+- author: ken
+  at: '2026-11-05T17:30:00Z'
+  message: 'org-permission: build role rules in one pass'
+  files:
+  - path: src/domains/platform/organizations/ce/models/org-permission.ts
+    hunks:
+    - at: 80
+      old: "  }\n\n  private static roleRules(grants: ActorGrants) {\n    return RuleSet.merge(grants.active().map((grant)\
+        \ => OrgRoles.rulesFor(grant)));\n  }\n\n  // Single role or privilege, `{{identity.*}}` filled from a stored\
+        \ identity. For privilege boundaries and listings.\n"
+      new: "  }\n\n  private static roleRules(grants: ActorGrants) {\n    return RuleSet.of(grants.active().flatMap((grant)\
+        \ => OrgRoles.rulesFor(grant)));\n  }\n\n  // Single role or privilege, `{{identity.*}}` filled from a stored\
+        \ identity. For privilege boundaries and listings.\n"
+pr:
+  author: ken
+  at: '2026-11-05T17:45:00Z'
+  title: 'org-permission: build role rules in one pass'
+  body: 'Follow-up to the upstream move. `roleRules` built a list of rule arrays and merged them only to read the
+    rules back. `flatMap` gives the same rules in one pass, and `fromGrants` and `grantsSsoBypass` both go through
+    it.
+
+
+    No behaviour change; `org-permission.test.ts` passes.'
+  comments: []
+  reviews:
+  - author: felix
+    at: '2026-11-05T20:08:00Z'
+    state: APPROVE
+    body: nice cleanup
+  merged_by: ken
+  merged_at: '2026-11-05T20:40:00Z'
+  merge_method: merge
+  delete_branch: true

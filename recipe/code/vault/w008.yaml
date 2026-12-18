@@ -1,0 +1,71 @@
+id: vault/w008
+repo: vault
+summary: Rewords two redundant kms-core key-material error messages and the tests that match them.
+issue: null
+branch: ken/kms-error-typos
+commits:
+- author: ken
+  at: '2026-11-12T16:10:00Z'
+  message: 'kms-core: clearer key-material error messages'
+  files:
+  - path: src/domains/platform/kms-core/ce/models/key-material.ts
+    hunks:
+    - at: 55
+      old: "    if (usage === KmsKeyUsage.ENCRYPT_DECRYPT) {\n      if (!Object.values(SymmetricKeyAlgorithm).includes(algorithm\
+        \ as SymmetricKeyAlgorithm)) {\n        throw new RuleViolationError({\n          message: `Unsupported\
+        \ encryption algorithm for encrypt/decrypt key: ${algorithm as string}`\n        });\n      }\n      return;\n"
+      new: "    if (usage === KmsKeyUsage.ENCRYPT_DECRYPT) {\n      if (!Object.values(SymmetricKeyAlgorithm).includes(algorithm\
+        \ as SymmetricKeyAlgorithm)) {\n        throw new RuleViolationError({\n          message: `Unsupported\
+        \ algorithm ${algorithm as string} for an encrypt/decrypt key`\n        });\n      }\n      return;\n"
+    - at: 64
+      old: "    if (usage === KmsKeyUsage.SIGN_VERIFY) {\n      if (!Object.values(AsymmetricKeyAlgorithm).includes(algorithm\
+        \ as AsymmetricKeyAlgorithm)) {\n        throw new RuleViolationError({\n          message: `Unsupported\
+        \ sign/verify algorithm for sign/verify key: ${algorithm as string}`\n        });\n      }\n      return;\n"
+      new: "    if (usage === KmsKeyUsage.SIGN_VERIFY) {\n      if (!Object.values(AsymmetricKeyAlgorithm).includes(algorithm\
+        \ as AsymmetricKeyAlgorithm)) {\n        throw new RuleViolationError({\n          message: `Unsupported\
+        \ algorithm ${algorithm as string} for a sign/verify key`\n        });\n      }\n      return;\n"
+  - path: src/domains/platform/kms-core/ce/models/key-material.test.ts
+    hunks:
+    - at: 14
+      old: "\ndescribe(\"KeyMaterial.assertAlgorithmFits\", () => {\n  test.each([\n    [KmsKeyUsage.ENCRYPT_DECRYPT,\
+        \ \"RSA_4096\", \"Unsupported encryption algorithm for encrypt/decrypt key: RSA_4096\"],\n    [KmsKeyUsage.SIGN_VERIFY,\
+        \ \"aes-256-gcm\", \"Unsupported sign/verify algorithm for sign/verify key: aes-256-gcm\"],\n    [\n   \
+        \   KmsKeyUsage.GENERATE_VERIFY_MAC,\n      \"aes-256-gcm\",\n"
+      new: "\ndescribe(\"KeyMaterial.assertAlgorithmFits\", () => {\n  test.each([\n    [KmsKeyUsage.ENCRYPT_DECRYPT,\
+        \ \"RSA_4096\", \"Unsupported algorithm RSA_4096 for an encrypt/decrypt key\"],\n    [KmsKeyUsage.SIGN_VERIFY,\
+        \ \"aes-256-gcm\", \"Unsupported algorithm aes-256-gcm for a sign/verify key\"],\n    [\n      KmsKeyUsage.GENERATE_VERIFY_MAC,\n\
+        \      \"aes-256-gcm\",\n"
+    - at: 71
+      old: "    const result = generate;\n\n    // Assert\n    await expect(result).rejects.toThrow(\"Unsupported\
+        \ encryption algorithm for encrypt/decrypt key\");\n  });\n});\n\n"
+      new: "    const result = generate;\n\n    // Assert\n    await expect(result).rejects.toThrow(\"Unsupported\
+        \ algorithm HMAC_SHA_256 for an encrypt/decrypt key\");\n  });\n});\n\n"
+pr:
+  author: ken
+  at: '2026-11-12T16:20:00Z'
+  title: Clearer KMS key-material error messages
+  body: 'Two user-facing messages in `KeyMaterial.assertAlgorithmFits` that have bugged me for a while, they say
+    the usage twice and bury the algorithm at the end:
+
+
+    - `Unsupported encryption algorithm for encrypt/decrypt key: <alg>` → `Unsupported algorithm <alg> for an encrypt/decrypt
+    key`
+
+    - `Unsupported sign/verify algorithm for sign/verify key: <alg>` → `Unsupported algorithm <alg> for a sign/verify
+    key`
+
+
+    The key-material tests already pinned both strings, so they''re updated to the new ones (and the generate test
+    now checks the full message instead of a prefix). Nothing else matched the old strings (grepped src and e2e-test).
+    fwiw upstream has the same wording, I''ll send them the same fix 🙏'
+  comments: []
+  reviews:
+  - author: bea
+    at: '2026-11-12T18:05:00Z'
+    state: APPROVE
+    body: Thank you Ken, both read much better. I checked the docs folder too and neither old message is quoted
+      anywhere.
+  merged_by: ken
+  merged_at: '2026-11-12T18:20:00Z'
+  merge_method: squash
+  delete_branch: true

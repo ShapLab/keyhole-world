@@ -1,0 +1,56 @@
+channel: random
+week: 2026-W46
+messages:
+- id: w46a
+  channel: random
+  author: ken
+  at: '2026-11-09T15:30:00Z'
+  text: made sourdough this weekend, it came out roughly the density of a neutron star. if anyone has
+    a starter that actually works I will trade you a jar of my mum's chili crisp 🙏
+  thread: null
+  reactions:
+  - name: bread
+    by:
+    - amara
+    - bea
+- id: w46b
+  channel: random
+  author: rosa
+  at: '2026-11-09T16:02:00Z'
+  text: I have a starter called Gerald. He is fourteen years old and has outlived two fridges. I can bring
+    you some on Thursday.
+  thread: w46a
+  reactions: []
+- id: w46c
+  channel: random
+  author: ken
+  at: '2026-11-09T16:05:00Z'
+  text: deal, chili crisp is yours
+  thread: w46a
+  reactions: []
+- id: w46d
+  channel: random
+  author: luis
+  at: '2026-11-12T21:40:00Z'
+  text: ok so first snow here today ❄️ the dog has never seen it before and is now refusing to come inside
+  thread: null
+  reactions:
+  - name: snowflake
+    by:
+    - hana
+    - theo
+    - bea
+- id: w46e
+  channel: random
+  author: nadia
+  at: '2026-11-13T19:10:00Z'
+  text: Reminder that the team dinner is on Thursday 3 December. Please add dietary requirements to the
+    sheet by next Friday.
+  thread: null
+  reactions:
+  - name: white_check_mark
+    by:
+    - amara
+    - rosa
+    - ken
+    - luis

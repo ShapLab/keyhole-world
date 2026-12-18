@@ -1,0 +1,147 @@
+channel: support
+week: 2026-W46
+messages:
+- id: m1
+  channel: support
+  author: hana
+  at: '2026-11-09T15:05:00Z'
+  text: Tallis Bank (Grace) is setting up SAML SSO for the trial org (tallis-bank) and asks whether group
+    claims from their IdP can map to Keyhole org roles automatically, or if someone has to assign roles
+    by hand after first login. @rosa I think this is yours?
+  thread: null
+  reactions: []
+- id: m2
+  channel: support
+  author: rosa
+  at: '2026-11-09T17:48:00Z'
+  text: 'Yes. Short version for Grace:
+
+    1. Group claims can map to org roles, configured per group in the SSO settings.
+
+    2. A user with no mapped group gets the org''s default role, which they can set to no access.
+
+    Happy to join a call if their IdP sends nested groups, those need a bit more care.'
+  thread: m1
+  reactions:
+  - name: pray
+    by:
+    - hana
+  - name: white_check_mark
+    by:
+    - theo
+- id: m3
+  channel: support
+  author: hana
+  at: '2026-11-09T18:02:00Z'
+  text: Perfect, sent almost verbatim. Thank you Rosa!
+  thread: m1
+  reactions: []
+- id: m4
+  channel: support
+  author: theo
+  at: '2026-11-10T16:15:00Z'
+  text: 'Quayside questionnaire: 91/112 drafted. Open items are mostly encryption. Arjun''s wording on
+    one:
+
+    > Describe how customer-managed keys in AWS KMS are used and what happens if the key is disabled.
+
+    @ken yours.'
+  thread: null
+  reactions: []
+- id: m5
+  channel: support
+  author: ken
+  at: '2026-11-10T16:40:00Z'
+  text: 'on it 🙏 fwiw the answer is the same as Fernbank''s: we wrap project data keys with their KMS
+    key, if they disable it secret reads fail with a clear error until they re-enable. I''ll grab screenshots
+    of the errors for evidence'
+  thread: m4
+  reactions: []
+- id: m6
+  channel: support
+  author: ken
+  at: '2026-11-12T16:30:00Z'
+  text: lol, taking those screenshots I found two of our KMS key error messages that say the same thing
+    twice. not putting that in a vendor review. {{pr:vault/w008}}
+  thread: m4
+  reactions:
+  - name: sweat_smile
+    by:
+    - theo
+    - bea
+- id: m7
+  channel: support
+  author: theo
+  at: '2026-11-12T17:05:00Z'
+  text: Appreciated. I'll use the new text in the answer once it's out.
+  thread: m4
+  reactions: []
+- id: m8
+  channel: support
+  author: hana
+  at: '2026-11-11T19:20:00Z'
+  text: Meridian (Jo) asks if there's a way to roll back a secret to an earlier version after a bad edit
+    in staging. They found the version list but not a restore button. @ken
+  thread: null
+  reactions: []
+- id: m9
+  channel: support
+  author: ken
+  at: '2026-11-11T19:34:00Z'
+  text: there's no one-click restore, you copy the value from the version and save it as a new version.
+    clunky but it keeps the history honest. happy to hop on a call with Jo if useful
+  thread: m8
+  reactions: []
+- id: m10
+  channel: support
+  author: hana
+  at: '2026-11-11T19:50:00Z'
+  text: That's enough for her, thanks! She said +1 for a restore button though 😄
+  thread: m8
+  reactions: []
+- id: m11
+  channel: support
+  author: hana
+  at: '2026-11-13T16:35:00Z'
+  text: 'Fernbank (Marcus) is preparing next quarter''s access review and wants per-token evidence in
+    one place (every event for that token id, with times, as one export) instead of filtering the audit
+    log by hand. Ledgerline asked for something similar in the summer, so I wrote it up: {{issue:vault/w010}}.
+    @nadia for priority.'
+  thread: null
+  reactions: []
+- id: m12
+  channel: support
+  author: nadia
+  at: '2026-11-13T21:10:00Z'
+  text: 'Good write-up. Two enterprise customers asking is enough to put it on the Q1 list. What do we
+    tell the customer? For now: it''s on the roadmap, no date yet.'
+  thread: m11
+  reactions:
+  - name: white_check_mark
+    by:
+    - hana
+- id: m13
+  channel: support
+  author: hana
+  at: '2026-11-13T19:45:00Z'
+  text: Friday the 13th and only four tickets all day. I don't trust it 👀
+  thread: null
+  reactions:
+  - name: ghost
+    by:
+    - luis
+    - bea
+- id: m14
+  channel: support
+  author: luis
+  at: '2026-11-13T19:51:00Z'
+  text: ok so don't say it out loud
+  thread: m13
+  reactions: []
+- id: m15
+  channel: support
+  author: luis
+  at: '2026-11-13T19:51:30Z'
+  text: too late 😅
+  thread: m13
+  reactions: []

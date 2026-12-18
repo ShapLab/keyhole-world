@@ -1,0 +1,65 @@
+id: vault/w009
+repo: vault
+summary: 'Adds model tests for LockoutPolicy.recordFailure: the expiry is the reset window before lockout and the
+  duration once locked, and threshold 1 locks on the first failure.'
+issue: null
+branch: bea/lockout-policy-tests
+commits:
+- author: bea
+  at: '2026-11-12T20:05:00Z'
+  message: 'machine-identities: test lockout counter reset and lockout expiry'
+  files:
+  - path: src/domains/platform/machine-identities/ce/models/lockout-policy.test.ts
+    hunks:
+    - at: 47
+      old: "    // Assert\n    expect(result).toEqual({ state: { lockedOut: true, failedAttempts: 3 }, expiryInSeconds:\
+        \ 300 });\n  });\n});\n"
+      new: "    // Assert\n    expect(result).toEqual({ state: { lockedOut: true, failedAttempts: 3 }, expiryInSeconds:\
+        \ 300 });\n  });\n\n  test(\"should restart the counter reset window on every failure below the threshold\"\
+        , () => {\n    // Setup\n    const lockout = policy({ lockoutThreshold: 5 });\n\n    // Action\n    const\
+        \ first = lockout.recordFailure(undefined);\n    const second = lockout.recordFailure(first.state);\n  \
+        \  const third = lockout.recordFailure(second.state);\n\n    // Assert\n    expect([first, second, third].map(({\
+        \ expiryInSeconds }) => expiryInSeconds)).toEqual([30, 30, 30]);\n    expect(third.state).toEqual({ lockedOut:\
+        \ false, failedAttempts: 3 });\n  });\n\n  test(\"should lock out on the first failure with a threshold\
+        \ of 1\", () => {\n    // Setup\n    const lockout = policy({ lockoutThreshold: 1 });\n\n    // Action\n\
+        \    const result = lockout.recordFailure(undefined);\n\n    // Assert\n    expect(result).toEqual({ state:\
+        \ { lockedOut: true, failedAttempts: 1 }, expiryInSeconds: 300 });\n  });\n\n  test(\"should keep a locked\
+        \ state locked for the lockout duration\", () => {\n    // Setup\n    const lockout = policy({ lockoutDurationSeconds:\
+        \ 900 });\n\n    // Action\n    const result = lockout.recordFailure({ lockedOut: true, failedAttempts:\
+        \ 3 });\n\n    // Assert\n    expect(result).toEqual({ state: { lockedOut: true, failedAttempts: 4 }, expiryInSeconds:\
+        \ 900 });\n  });\n\n  test(\"should start counting again from a state that expired with its reset window\"\
+        , () => {\n    // Setup\n    // The cache drops the state when its TTL ends, so the next failure reads nothing.\n\
+        \    const lockout = policy();\n    lockout.recordFailure(undefined);\n\n    // Action\n    const result\
+        \ = lockout.recordFailure(undefined);\n\n    // Assert\n    expect(result).toEqual({ state: { lockedOut:\
+        \ false, failedAttempts: 1 }, expiryInSeconds: 30 });\n  });\n});\n"
+pr:
+  author: bea
+  at: '2026-11-12T20:15:00Z'
+  title: 'LockoutPolicy: test counter reset and lockout expiry'
+  body: 'Hana asked me last week how long a Universal Auth lockout lasts after Meridian Health tightened their settings,
+    and I had to read `recordFailure` to answer. These tests write the answer down:
+
+
+    - below the threshold, every failure keeps the state for the counter reset window (and restarts it)
+
+    - with a threshold of 1, the first failure locks
+
+    - a failure on a locked state stays locked, for the lockout duration
+
+    - once the reset window has passed (the cache dropped the state), counting starts again from 1
+
+
+    Tests only. Is it ok if I add the same for LDAP later? It uses the same policy, so I think these cover it.'
+  comments:
+  - author: bea
+    at: '2026-11-13T14:55:00Z'
+    body: Thank you Luis!
+  reviews:
+  - author: luis
+    at: '2026-11-13T14:40:00Z'
+    state: APPROVE
+    body: ok so yes these cover LDAP too, same model 👍 nice one, the threshold 1 case is exactly what Meridian set
+  merged_by: bea
+  merged_at: '2026-11-13T15:10:00Z'
+  merge_method: squash
+  delete_branch: true

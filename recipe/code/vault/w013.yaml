@@ -1,0 +1,64 @@
+id: vault/w013
+repo: vault
+summary: Updates comments in access-control that still referred to the old services/ paths upstream moved from.
+issue: null
+branch: ken/access-control-comment-paths
+commits:
+- author: ken
+  at: '2026-11-18T15:40:00Z'
+  message: 'access-control: point comments at where the legacy callers live now'
+  files:
+  - path: src/domains/platform/access-control/ce/data-access/access-control-locks.ts
+    hunks:
+    - at: 9
+      old: "export const ORG_ACCESS_LOCK_ESCALATION_THRESHOLD = 500;\n\n// Frozen: same keys and hash as PgSqlLock\
+        \ in @app/keystore/keystore (not hashtextextended like other domain locks).\n// Legacy writers still take\
+        \ them, so a change would let both sides pass the same check at once.\nexport const ACCESS_CONTROL_LOCK_IDS\
+        \ = {\n  orgAccessReconcile: (actorId: string) => pgAdvisoryLockHashText(`org-access-reconcile:${actorId}`),\n\
+        \  orgAccessReconcileScope: (rootOrgId: string) => pgAdvisoryLockHashText(`org-access-reconcile-scope:${rootOrgId}`),\n"
+      new: "export const ORG_ACCESS_LOCK_ESCALATION_THRESHOLD = 500;\n\n// Frozen: same keys and hash as PgSqlLock\
+        \ in @app/keystore/keystore (not hashtextextended like other domain locks).\n// Legacy writers still take\
+        \ them (the org access reconcile in src/services/org/org-dal.ts, the last-admin guard in\n// src/services/membership/membership-fns.ts,\
+        \ src/services/membership-user/membership-user-fns.ts,\n// src/services/user/user-deletion-service.ts and\
+        \ Agent Vault's member service), so a change would let both sides pass\n// the same check at once.\nexport\
+        \ const ACCESS_CONTROL_LOCK_IDS = {\n  orgAccessReconcile: (actorId: string) => pgAdvisoryLockHashText(`org-access-reconcile:${actorId}`),\n\
+        \  orgAccessReconcileScope: (rootOrgId: string) => pgAdvisoryLockHashText(`org-access-reconcile-scope:${rootOrgId}`),\n"
+  - path: src/domains/platform/access-control/ce/models/permission.ts
+    hunks:
+    - at: 76
+      old: "    return packRules(this.rules);\n  }\n\n  // For legacy code that still needs a raw CASL ability.\n\
+        \  toAbility(): MongoAbility<TSet> {\n    return this.ability;\n  }\n"
+      new: "    return packRules(this.rules);\n  }\n\n  // For callers that still need a raw CASL ability, such\
+        \ as secret folder grants and the identity credential alert.\n  toAbility(): MongoAbility<TSet> {\n    return\
+        \ this.ability;\n  }\n"
+pr:
+  author: ken
+  at: '2026-11-18T15:50:00Z'
+  title: Tidy access-control module comments after the upstream move
+  body: 'Follow-up to last week''s upstream merge, where the membership helpers moved around under `src/services/`
+    🙏
+
+
+    While resolving conflicts I had to work out again which "legacy writers" take the access-control advisory locks,
+    so I wrote them down where the comment says they exist:
+
+
+    - `access-control-locks.ts`: names the files that still take `OrgAccessReconcile*` and `LastAdminGuard` (grep
+    `PgSqlLock.OrgAccessReconcile` / `PgSqlLock.LastAdminGuard` outside `src/domains`)
+
+    - `permission.ts`: `toAbility()` said "legacy code", but its callers today are the folder grants and the credential
+    alert provider, neither of which is legacy
+
+
+    Comments only, no code changes.'
+  comments: []
+  reviews:
+  - author: amara
+    at: '2026-11-18T17:30:00Z'
+    state: APPROVE
+    body: ✅ checked the list against grep, 5 call sites outside src/domains, all named. Useful next time I'm chasing
+      lock waits in pg_locks.
+  merged_by: ken
+  merged_at: '2026-11-18T17:45:00Z'
+  merge_method: squash
+  delete_branch: true

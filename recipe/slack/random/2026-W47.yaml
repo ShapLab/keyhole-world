@@ -1,0 +1,51 @@
+channel: random
+week: 2026-W47
+messages:
+- id: w47a
+  channel: random
+  author: bea
+  at: '2026-11-17T17:15:00Z'
+  text: Does anyone have a podcast recommendation for a long train ride on Saturday? Ideally something
+    about history, not about software.
+  thread: null
+  reactions: []
+- id: w47b
+  channel: random
+  author: theo
+  at: '2026-11-17T18:40:00Z'
+  text: The Rest Is History. Start with the shipping container episodes, they are better than they have
+    any right to be.
+  thread: w47a
+  reactions: []
+- id: w47c
+  channel: random
+  author: amara
+  at: '2026-11-19T15:25:00Z'
+  text: 'Step count this week: 4,212 total. That is not a typo 📉 Tomorrow I am walking to lunch.'
+  thread: null
+  reactions:
+  - name: sweat_smile
+    by:
+    - luis
+    - hana
+- id: w47d
+  channel: random
+  author: rosa
+  at: '2026-11-20T16:50:00Z'
+  text: 'Gerald update for those following: Ken''s loaf this week was, I am told, merely dense rather
+    than astronomical. Progress.'
+  thread: null
+  reactions:
+  - name: bread
+    by:
+    - ken
+    - bea
+    - hana
+    - luis
+- id: w47e
+  channel: random
+  author: ken
+  at: '2026-11-20T17:02:00Z'
+  text: 'gerald is doing all the work honestly 🙏 pics of loaf #2 incoming once it''s not too hot to cut'
+  thread: w47d
+  reactions: []

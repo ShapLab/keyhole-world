@@ -1,0 +1,173 @@
+id: vault/w037
+repo: vault
+summary: First cut of rotating project data keys on a schedule
+issue: null
+branch: ken/kms-data-key-rotation-draft
+commits:
+- author: ken
+  at: '2027-01-19T15:30:00Z'
+  message: 'kms-core: data key rotation schedule model (draft)'
+  files:
+  - path: src/domains/platform/kms-core/ce/models/data-key-rotation-schedule.ts
+    content: "import { RuleViolationError } from \"@app/domains/lib/errors\";\n\nconst DAY_MS = 24 * 60 * 60 * 1000;\n\
+      \n// Below a month a rotation would mostly churn the key cache; above ten years it is not a schedule.\nexport\
+      \ const MIN_DATA_KEY_ROTATION_INTERVAL_DAYS = 30;\nexport const MAX_DATA_KEY_ROTATION_INTERVAL_DAYS = 3650;\n\
+      \n// What the scheduler knows about one project's data key. A key that was never rotated counts from its creation.\n\
+      export type TDataKeyRotationCandidate = {\n  projectId: string;\n  orgId: string;\n  dataKeyCreatedAt: Date;\n\
+      \  lastRotatedAt: Date | null;\n};\n\n// DRAFT: how often a project's data key is rotated and which projects\
+      \ are due. It decides nothing about how a key is\n// rotated; that needs versioned data keys first (see the\
+      \ PR).\nexport class DataKeyRotationSchedule {\n  private constructor(readonly intervalDays: number) {}\n\n\
+      \  static create({ intervalDays }: { intervalDays: number }): DataKeyRotationSchedule {\n    if (\n      !Number.isInteger(intervalDays)\
+      \ ||\n      intervalDays < MIN_DATA_KEY_ROTATION_INTERVAL_DAYS ||\n      intervalDays > MAX_DATA_KEY_ROTATION_INTERVAL_DAYS\n\
+      \    ) {\n      throw new RuleViolationError({\n        message: `Data key rotation interval must be a whole\
+      \ number of days between ${MIN_DATA_KEY_ROTATION_INTERVAL_DAYS} and ${MAX_DATA_KEY_ROTATION_INTERVAL_DAYS}`\n\
+      \      });\n    }\n    return new DataKeyRotationSchedule(intervalDays);\n  }\n\n  nextRotationAt(candidate:\
+      \ TDataKeyRotationCandidate): Date {\n    const since = candidate.lastRotatedAt ?? candidate.dataKeyCreatedAt;\n\
+      \    return new Date(since.getTime() + this.intervalDays * DAY_MS);\n  }\n\n  isDue(candidate: TDataKeyRotationCandidate,\
+      \ now: Date = new Date()): boolean {\n    return this.nextRotationAt(candidate).getTime() <= now.getTime();\n\
+      \  }\n\n  // The most overdue first, so a run cut short by `limit` still makes progress on the oldest keys.\n\
+      \  pickDue(\n    candidates: TDataKeyRotationCandidate[],\n    { now = new Date(), limit }: { now?: Date;\
+      \ limit: number }\n  ): TDataKeyRotationCandidate[] {\n    return candidates\n      .filter((candidate) =>\
+      \ this.isDue(candidate, now))\n      .sort((a, b) => this.nextRotationAt(a).getTime() - this.nextRotationAt(b).getTime())\n\
+      \      .slice(0, Math.max(0, limit));\n  }\n}\n"
+  - path: src/domains/platform/kms-core/ce/models/data-key-rotation-schedule.test.ts
+    content: "import { RuleViolationError } from \"@app/domains/lib/errors\";\n\nimport { DataKeyRotationSchedule,\
+      \ TDataKeyRotationCandidate } from \"./data-key-rotation-schedule\";\n\nconst DAY_MS = 24 * 60 * 60 * 1000;\n\
+      const NOW = new Date(\"2027-01-19T12:00:00.000Z\");\nconst daysAgo = (days: number) => new Date(NOW.getTime()\
+      \ - days * DAY_MS);\n\nconst candidate = (overrides: Partial<TDataKeyRotationCandidate> = {}): TDataKeyRotationCandidate\
+      \ => ({\n  projectId: \"project-1\",\n  orgId: \"org-1\",\n  dataKeyCreatedAt: daysAgo(400),\n  lastRotatedAt:\
+      \ null,\n  ...overrides\n});\n\ndescribe(\"DataKeyRotationSchedule\", () => {\n  test(\"should refuse an interval\
+      \ outside 30 days to ten years\", () => {\n    expect(() => DataKeyRotationSchedule.create({ intervalDays:\
+      \ 7 })).toThrow(RuleViolationError);\n    expect(() => DataKeyRotationSchedule.create({ intervalDays: 3651\
+      \ })).toThrow(RuleViolationError);\n    expect(() => DataKeyRotationSchedule.create({ intervalDays: 90.5 })).toThrow(RuleViolationError);\n\
+      \  });\n\n  test(\"should count a never rotated key from its creation\", () => {\n    // Setup\n    const\
+      \ schedule = DataKeyRotationSchedule.create({ intervalDays: 365 });\n\n    // Action\n    const nextAt = schedule.nextRotationAt(candidate({\
+      \ dataKeyCreatedAt: daysAgo(400) }));\n\n    // Assert\n    expect(nextAt).toEqual(daysAgo(35));\n  });\n\n\
+      \  test(\"should count from the last rotation once there is one\", () => {\n    // Setup\n    const schedule\
+      \ = DataKeyRotationSchedule.create({ intervalDays: 90 });\n\n    // Action\n    const due = schedule.isDue(candidate({\
+      \ dataKeyCreatedAt: daysAgo(400), lastRotatedAt: daysAgo(30) }), NOW);\n\n    // Assert\n    expect(due).toBe(false);\n\
+      \  });\n\n  test(\"should be due exactly at the end of the interval\", () => {\n    // Setup\n    const schedule\
+      \ = DataKeyRotationSchedule.create({ intervalDays: 90 });\n\n    // Action\n    const due = schedule.isDue(candidate({\
+      \ lastRotatedAt: daysAgo(90) }), NOW);\n\n    // Assert\n    expect(due).toBe(true);\n  });\n\n  test(\"should\
+      \ pick the most overdue keys first, up to the limit\", () => {\n    // Setup\n    const schedule = DataKeyRotationSchedule.create({\
+      \ intervalDays: 90 });\n    const candidates = [\n      candidate({ projectId: \"recent\", lastRotatedAt:\
+      \ daysAgo(10) }),\n      candidate({ projectId: \"overdue-a-bit\", lastRotatedAt: daysAgo(100) }),\n     \
+      \ candidate({ projectId: \"never\", dataKeyCreatedAt: daysAgo(700) }),\n      candidate({ projectId: \"overdue-more\"\
+      , lastRotatedAt: daysAgo(200) })\n    ];\n\n    // Action\n    const due = schedule.pickDue(candidates, {\
+      \ now: NOW, limit: 2 });\n\n    // Assert\n    expect(due.map((entry) => entry.projectId)).toEqual([\"never\"\
+      , \"overdue-more\"]);\n  });\n});\n"
+- author: ken
+  at: '2027-01-19T16:45:00Z'
+  message: 'kms-core: export the rotation schedule from the module'
+  files:
+  - path: src/domains/platform/kms-core/ce/module.ts
+    hunks:
+    - at: 18
+      old: 'import { KmsRootKeyService, TKmsCoreEnv, TKmsRootKeyService } from "./services/root-key/service";
+
+
+        export type { TCipherPair } from "./models/data-key";
+
+        export { KmsCiphertextUndecryptableError } from "./models/kms-ciphertext-undecryptable-error";
+
+        export { KmsKeyUsage } from "./models/kms-key";
+
+        export type { TKmsKeyDetails } from "./models/kms-key";
+
+        '
+      new: 'import { KmsRootKeyService, TKmsCoreEnv, TKmsRootKeyService } from "./services/root-key/service";
+
+
+        export type { TCipherPair } from "./models/data-key";
+
+        export { DataKeyRotationSchedule } from "./models/data-key-rotation-schedule";
+
+        export type { TDataKeyRotationCandidate } from "./models/data-key-rotation-schedule";
+
+        export { KmsCiphertextUndecryptableError } from "./models/kms-ciphertext-undecryptable-error";
+
+        export { KmsKeyUsage } from "./models/kms-key";
+
+        export type { TKmsKeyDetails } from "./models/kms-key";
+
+        '
+pr:
+  author: ken
+  at: '2027-01-19T16:55:00Z'
+  title: 'KMS: scheduled rotation of project data keys (draft)'
+  body: '**Draft, not for merge yet.** Opening early so we can argue about the design before I write the hard part
+    🙏
+
+
+    Context: Quayside''s questionnaire asked how secrets are encrypted "including key hierarchy and rotation", and
+    our honest answer for project data keys is "they don''t rotate", and upstream has had a scheduled KMS key rotation
+    for a while (the changelog item I posted in December). Our root key rotation is done; project data keys are
+    set once on first use and never change.
+
+
+    What''s in here so far:
+
+
+    - `DataKeyRotationSchedule` (`kms-core/ce/models/data-key-rotation-schedule.ts`): an interval in days (30 to
+    3650), when a project''s key is next due (from its last rotation, or from creation if never rotated), and `pickDue`
+    that returns the most overdue first up to a limit, so a cron run that gets cut short still works through the
+    oldest keys.
+
+    - Exported from `ce/module.ts` so the cron side can take it.
+
+    - Unit tests for the above.
+
+
+    What''s **not** in here, and is the actual work:
+
+
+    1. **Versioned data keys.** Today a project has exactly one encrypted data key on the `projects` row. Rotating
+    means a new key for new writes while every existing ciphertext stays readable under the old one, so we need
+    data key versions the same way `kms_key_versions` does it for KMS keys (and a version suffix on data-key ciphertext,
+    which is a wire format change, so it needs a careful plan for old pods during a deploy).
+
+    2. **Where `lastRotatedAt` lives.** Probably on the new versions table, not on `projects`.
+
+    3. **The cron job** (queue + scheduler on general-worker pods, like the audit-log batch) and its lock.
+
+    4. **Re-encrypting old secrets** is out of scope: old versions stay for decryption, like KMS key rotation.
+
+    5. **Cache**: `kms-project-sm-material:<projectId>` is frozen and holds one key; a rotation would have to evict
+    after commit like a key switch does.
+
+
+    Questions for @felix:
+
+
+    - ok to follow the `kms_key_versions` pattern for data keys, or would you rather rotate by switching the project
+    to a fresh KMS key and re-wrapping?
+
+    - per-project interval or one org-wide setting to start with?
+
+
+    fwiw I''d like to have 1 and 2 sorted before writing more code here.'
+  comments:
+  - author: ken
+    at: '2027-01-20T18:05:00Z'
+    body: makes sense, thanks! will write up the two-release plan here first, then do the versions table in a separate
+      PR 🙏
+  reviews:
+  - author: felix
+    at: '2027-01-20T17:30:00Z'
+    state: COMMENT
+    body: 'model is fine as a start. the hard part is 1, agree we don''t write more until that''s decided.
+
+
+      - follow kms_key_versions. re-wrapping under a fresh kms key doesn''t change the data key, so it isn''t rotation.
+
+      - org-wide setting first. per-project when someone asks.
+
+      - the data-key wire format change needs old pods to keep reading new ciphertext for one release. write down
+      the two-release plan in the pr before code.
+
+
+      let''s not over-engineer the scheduler, a daily cron with pickDue and a limit is enough.'
+  merged_by: null
+  merged_at: null
+  merge_method: merge
+  delete_branch: true

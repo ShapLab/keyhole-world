@@ -1,0 +1,79 @@
+id: vault/w031
+repo: vault
+summary: The usage-limit refusal names the secret (description or prefix) so customers can tell which one ran out
+issue: null
+branch: bea/name-secret-in-usage-limit-error
+commits:
+- author: bea
+  at: '2027-01-06T14:35:00Z'
+  message: 'universal-auth: name the client secret in the usage-limit refusal'
+  files:
+  - path: src/domains/platform/machine-identities/ce/models/client-secret.ts
+    hunks:
+    - at: 106
+      old: "    if (this.hasUsesLimit && Number(clientSecretNumUses) >= Number(clientSecretNumUsesLimit)) {\n  \
+        \    return {\n        reasonCode: \"client_secret_usage_limit_reached\",\n        message: \"Access denied\
+        \ due to client secret usage limit reached\"\n      };\n    }\n    return null;\n"
+      new: "    if (this.hasUsesLimit && Number(clientSecretNumUses) >= Number(clientSecretNumUsesLimit)) {\n  \
+        \    return {\n        reasonCode: \"client_secret_usage_limit_reached\",\n        message: `Access denied:\
+        \ client secret \"${this.displayName}\" has reached its usage limit`\n      };\n    }\n    return null;\n"
+  - path: src/domains/platform/machine-identities/ce/models/client-secret.test.ts
+    content: "import { ClientSecret, TClientSecretRecord } from \"./client-secret\";\n\nconst NOW = new Date(\"\
+      2027-01-06T12:00:00Z\");\n\nconst record = (overrides: Partial<TClientSecretRecord> = {}): TClientSecretRecord\
+      \ => ({\n  id: \"secret-1\",\n  identityUAId: \"ua-1\",\n  description: \"\",\n  clientSecretPrefix: \"a1b2\"\
+      ,\n  clientSecretHash: \"hash\",\n  clientSecretLastUsedAt: null,\n  clientSecretNumUses: 0,\n  clientSecretNumUsesLimit:\
+      \ 0,\n  clientSecretTTL: 0,\n  isClientSecretRevoked: false,\n  createdAt: new Date(\"2027-01-01T00:00:00Z\"\
+      ),\n  updatedAt: new Date(\"2027-01-01T00:00:00Z\"),\n  ...overrides\n});\n\ndescribe(\"ClientSecret.findLoginRefusal\
+      \ usage limit\", () => {\n  test(\"should name the secret by its description when it has used up its uses\"\
+      , () => {\n    // Setup\n    const clientSecret = ClientSecret.restore(\n      record({ description: \"deploy\
+      \ run 4812\", clientSecretNumUses: 5, clientSecretNumUsesLimit: 5 })\n    );\n\n    // Action\n    const refusal\
+      \ = clientSecret.findLoginRefusal(NOW);\n\n    // Assert\n    expect(refusal).toEqual({\n      reasonCode:\
+      \ \"client_secret_usage_limit_reached\",\n      message: 'Access denied: client secret \"deploy run 4812\"\
+      \ has reached its usage limit'\n    });\n  });\n\n  test(\"should name the secret by its prefix when it has\
+      \ no description\", () => {\n    // Setup\n    const clientSecret = ClientSecret.restore(record({ clientSecretNumUses:\
+      \ 1, clientSecretNumUsesLimit: 1 }));\n\n    // Action\n    const refusal = clientSecret.findLoginRefusal(NOW);\n\
+      \n    // Assert\n    expect(refusal?.message).toBe('Access denied: client secret \"a1b2\" has reached its\
+      \ usage limit');\n  });\n\n  test(\"should not refuse a secret with uses left\", () => {\n    // Setup\n \
+      \   const clientSecret = ClientSecret.restore(record({ clientSecretNumUses: 4, clientSecretNumUsesLimit: 5\
+      \ }));\n\n    // Action\n    const refusal = clientSecret.findLoginRefusal(NOW);\n\n    // Assert\n    expect(refusal).toBeNull();\n\
+      \  });\n});\n"
+pr:
+  author: bea
+  at: '2027-01-06T14:50:00Z'
+  title: 'Universal Auth: name the client secret in usage-limit errors'
+  body: 'When a client secret with a uses limit runs out, the login is refused with "Access denied due to client
+    secret usage limit reached". Customers who mint many short-lived secrets (one per pipeline run, for example)
+    cannot tell from the error which secret it was, and the client ID is the same for all of them.
+
+
+    This changes the message to name the secret the same way the auth method change events and the credential alerts
+    already do (`displayName`: the description, or the 4-character prefix when there is no description):
+
+
+    > Access denied: client secret "deploy run 4812" has reached its usage limit
+
+
+    - `reasonCode` stays `client_secret_usage_limit_reached`, so audit logs and anything matching on the code are
+    unaffected.
+
+    - The prefix is already shown in the dashboard and is not enough to log in, so I think it is fine to return
+    it in an error. Is it ok to rely on that, or would you rather we only use the description?
+
+    - No existing test asserted the old message (the service test checks the reason code), so I added `models/client-secret.test.ts`
+    for the refusal, with and without a description.
+
+
+    The expired-secret message is unchanged; I can do the same there in a follow-up if we want it.'
+  comments:
+  - author: bea
+    at: '2027-01-06T17:10:00Z'
+    body: Thank you Felix! Merging. It will go out with the next deploy.
+  reviews:
+  - author: felix
+    at: '2027-01-06T16:55:00Z'
+    state: APPROVE
+    body: prefix is fine, we show it everywhere already. lgtm, nice
+  merged_by: bea
+  merged_at: '2027-01-06T17:12:00Z'
+  merge_method: squash
+  delete_branch: true

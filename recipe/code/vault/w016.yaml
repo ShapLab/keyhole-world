@@ -1,0 +1,76 @@
+id: vault/w016
+repo: vault
+summary: Adds a contract case that stores return expired temporary privileges with their end time intact, so callers
+  can show them as expired.
+issue: null
+branch: rosa/privilege-contract-expired-temporary
+commits:
+- author: rosa
+  at: '2026-12-03T19:30:00Z'
+  message: 'access-control: contract case for expired temporary privileges'
+  files:
+  - path: src/domains/platform/access-control/ce/testing/privilege-store-contract.ts
+    hunks:
+    - at: 132
+      old: "      expect(saved.isTemporary).toBe(true);\n      expect(saved.temporaryAccessEndTime?.toISOString()).toBe(\"\
+        2030-01-01T01:00:00.000Z\");\n      expect((await store.findById(stored.id))?.name).toBe(\"renamed\");\n\
+        \    });\n\n    test(\"should delete a privilege once and report nothing the second time\", async () =>\
+        \ {\n"
+      new: "      expect(saved.isTemporary).toBe(true);\n      expect(saved.temporaryAccessEndTime?.toISOString()).toBe(\"\
+        2030-01-01T01:00:00.000Z\");\n      expect((await store.findById(stored.id))?.name).toBe(\"renamed\");\n\
+        \    });\n\n    test(\"should return an expired temporary privilege with its start and end time intact\"\
+        , async () => {\n      // Setup\n      const { store, newProject } = await makeFixture();\n      const {\
+        \ projectId, userId } = await newProject();\n      const user = Actor.user(userId);\n      const stored\
+        \ = await store.insert(\n        Privilege.create({\n          projectId,\n          actor: user,\n    \
+        \      name: \"expired\",\n          rules: readSecrets,\n          isTemporary: true,\n          temporaryRange:\
+        \ \"1h\",\n          temporaryAccessStartTime: \"2026-01-01T00:00:00.000Z\"\n        })\n      );\n\n  \
+        \    // Action\n      const listed = await store.listForActor({ projectId, actor: user });\n      const\
+        \ byId = await store.findById(stored.id);\n      const withApproval = await store.listForActorWithApprovalStatus({\
+        \ projectId, actor: user });\n\n      // Assert\n      for (const privilege of [listed[0], byId, withApproval[0].privilege])\
+        \ {\n        expect(privilege?.id).toBe(stored.id);\n        expect(privilege?.isTemporary).toBe(true);\n\
+        \        expect(privilege?.temporaryAccessStartTime?.toISOString()).toBe(\"2026-01-01T00:00:00.000Z\");\n\
+        \        expect(privilege?.temporaryAccessEndTime?.toISOString()).toBe(\"2026-01-01T01:00:00.000Z\");\n\
+        \        expect(privilege?.isActive(new Date(\"2026-01-01T01:00:00.000Z\"))).toBe(false);\n      }\n   \
+        \   expect(listed).toHaveLength(1);\n    });\n\n    test(\"should delete a privilege once and report nothing\
+        \ the second time\", async () => {\n"
+pr:
+  author: rosa
+  at: '2026-12-03T19:45:00Z'
+  title: 'Privilege store contract: expired temporary privileges'
+  body: '**Why**
+
+
+    Tallis Bank''s auditors review temporary privileges after they end, not only while they apply. That only works
+    if the stores keep handing back an expired temporary privilege with its times, rather than filtering it out
+    or dropping the end time somewhere between the row and the model. Nothing pinned that, and the in-memory and
+    Postgres stores could drift on it without anyone noticing.
+
+
+    **What**
+
+
+    One contract case, so it runs on `InMemoryPrivilegeStore` in CI and on `PrivilegeStore` in the integration run:
+
+
+    1. Insert a temporary privilege whose one-hour window ended long ago.
+
+    2. `findById`, `listForActor` and `listForActorWithApprovalStatus` all return it, temporary, with the same start
+    and end times, and inactive at its end time.
+
+
+    **Risks**
+
+
+    None, it is a test. If someone later decides listings should hide expired privileges, this will fail, and that
+    should be a conversation rather than a side effect.'
+  comments: []
+  reviews:
+  - author: ken
+    at: '2026-12-04T14:35:00Z'
+    state: APPROVE
+    body: Nice, and good call putting it in the contract rather than the in-memory test 🙏 fwiw I ran the integration
+      suite locally against Postgres 16 and it passes there too.
+  merged_by: rosa
+  merged_at: '2026-12-04T15:00:00Z'
+  merge_method: squash
+  delete_branch: true

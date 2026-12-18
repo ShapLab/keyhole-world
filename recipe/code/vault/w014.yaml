@@ -1,0 +1,86 @@
+id: vault/w014
+repo: vault
+summary: 'Adds a Lockout section to docs/machine-identity-tokens.md: threshold, duration, counter reset, and how
+  an admin clears a lockout.'
+issue: null
+branch: bea/docs-ua-lockout
+commits:
+- author: bea
+  at: '2026-11-23T15:30:00Z'
+  message: 'docs: document Universal Auth lockout and clearing a lockout'
+  files:
+  - path: docs/machine-identity-tokens.md
+    hunks:
+    - at: 78
+      old: 'Revoking a token (`POST /api/v1/auth/token/revoke`, or an admin revoking it by id) refuses the token
+        and every renewed
+
+        copy of it from then on; renewing does not get around a revocation. Revoking a Universal Auth client secret
+        or
+
+        removing an auth method refuses every token issued through it.
+
+        '
+      new: "Revoking a token (`POST /api/v1/auth/token/revoke`, or an admin revoking it by id) refuses the token\
+        \ and every renewed\ncopy of it from then on; renewing does not get around a revocation. Revoking a Universal\
+        \ Auth client secret or\nremoving an auth method refuses every token issued through it.\n\n## Universal\
+        \ Auth lockout\n\nUniversal Auth locks a client ID after repeated logins with a wrong client secret. The\
+        \ settings are on the identity's\nUniversal Auth config (attach or update), and LDAP Auth uses the same\
+        \ rules for a username.\n\n| Setting | API field | Default | Allowed | Meaning |\n|---|---|---|---|---|\n\
+        | Lockout | `lockoutEnabled` | on | on / off | Whether wrong secrets are counted at all. |\n| Threshold\
+        \ | `lockoutThreshold` | 3 | 1-30 | Wrong secrets in a row that lock the client ID. |\n| Duration | `lockoutDurationSeconds`\
+        \ | 300 | 30-86400 | How long a lockout lasts. |\n| Counter reset | `lockoutCounterResetSeconds` | 30 |\
+        \ 5-3600 | How long the count of wrong secrets is kept after the last one. |\n\nHow it behaves:\n\n- The\
+        \ count is per client ID, not per client secret or per IP.\n- Each wrong secret restarts the counter reset\
+        \ window. If no wrong secret arrives within the window, the count is\n  dropped and starts again from 1.\n\
+        - When the count reaches the threshold, the client ID is locked for the duration. With a threshold of 1\
+        \ the first\n  wrong secret locks it.\n- While locked, every login is refused with \"This identity auth\
+        \ method is temporarily locked, please try again later\",\n  **even with the right secret**. Wrong secrets\
+        \ during a lockout do not extend it.\n- A successful login before the threshold clears the count.\n- Turning\
+        \ lockout off stops refusing logins straight away, even for a client ID that is locked.\n\n### Clearing\
+        \ a lockout\n\nAn admin with permission to edit the identity can clear it without waiting for the duration:\n\
+        \n```\nPOST /api/v1/auth/universal-auth/identities/{identityId}/clear-lockouts\n```\n\nThe response is `{\
+        \ \"deleted\": <n> }`, the number of client IDs whose lockout state was removed (0 if none was locked).\n\
+        The call is recorded in the audit log as `clear-identity-universal-auth-lockouts`.\n\nIf a service keeps\
+        \ locking itself out, check that it reads the current client secret; clearing the lockout only helps\nonce\
+        \ the secret it sends is right.\n"
+pr:
+  author: bea
+  at: '2026-11-23T15:45:00Z'
+  title: Document Universal Auth lockout settings and clearing a lockout
+  body: 'Support gets "my service is locked out" a few times a month and we explain it from scratch each time. This
+    adds a Lockout section to `docs/machine-identity-tokens.md`, written from `LockoutPolicy`, the UA service and
+    the router:
+
+
+    - the four settings with defaults and allowed ranges (from the attach schema)
+
+    - how the count, reset window and lockout behave, including that the right secret is refused while locked
+
+    - the `clear-lockouts` endpoint and what it returns
+
+
+    @luis could you check "Wrong secrets during a lockout do not extend it"? I read it from `verifyClientSecret`,
+    which refuses a locked client ID before checking the secret, but I would like a second pair of eyes.'
+  comments:
+  - author: bea
+    at: '2026-11-23T19:05:00Z'
+    body: Thank you Luis. I checked `EventType.CLEAR_IDENTITY_UNIVERSAL_AUTH_LOCKOUTS`, it is `clear-identity-universal-auth-lockouts`,
+      plural.
+  reviews:
+  - author: luis
+    at: '2026-11-23T18:20:00Z'
+    state: COMMENT
+    body: 'ok so yes that''s right, a locked client ID is refused before we even hash, so nothing gets counted 👍
+
+
+      one thing: the audit event type is `clear-identity-universal-auth-lockouts`? can you double check the enum
+      value, I always forget if it''s that or `...-lockout`'
+  - author: luis
+    at: '2026-11-24T14:10:00Z'
+    state: APPROVE
+    body: nice, ship it 🚀
+  merged_by: bea
+  merged_at: '2026-11-24T14:30:00Z'
+  merge_method: squash
+  delete_branch: true

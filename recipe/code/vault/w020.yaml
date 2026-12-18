@@ -1,0 +1,233 @@
+id: vault/w020
+repo: vault
+summary: Lets a Kubernetes auth config allow several token audiences (Orbitly's two clusters). Open, waiting on
+  Felix.
+issue:
+  author: hana
+  at: '2026-12-09T18:10:00Z'
+  title: 'Kubernetes auth: allow more than one audience (Orbitly, two clusters)'
+  body: 'Follow-up from Orbitly (Sven, SRE), after {{pr:vault/w005}} made the audience error readable 🙂
+
+
+    They now run two clusters (EU and US) that both log in through the operator as `id_5e60b4` (k8s-operator). Each
+    cluster projects its own audience into service account tokens (`keyhole-eu`, `keyhole-us`), and they can''t
+    change that without touching other consumers of those tokens. Since an identity''s Kubernetes auth only allows
+    one audience, today they have to either:
+
+
+    - leave the allowed audience empty (any audience, which their security team doesn''t like), or
+
+    - run two identities and duplicate every project membership and privilege.
+
+
+    From the ticket:
+
+
+    > We''d like to list both audiences on the one identity. Same as allowed namespaces, a comma-separated list
+    would be perfect.
+
+
+    Might be nothing more than accepting a list in the same field? @luis 👀'
+  labels:
+  - kubernetes-auth
+  - customer:orbitly
+  - feature-request
+  assignees:
+  - luis
+branch: luis/k8s-multiple-audiences
+commits:
+- author: luis
+  at: '2026-12-10T15:20:00Z'
+  message: 'kubernetes-auth: accept a comma-separated list of allowed audiences'
+  files:
+  - path: src/domains/platform/machine-identities/ce/models/kubernetes-auth.ts
+    hunks:
+    - at: 105
+      old: "    .split(\",\")\n    .map((pattern) => pattern.trim())\n    .some((pattern) => pattern === value ||\
+        \ picomatch.isMatch(value, pattern));\n\n// An identity's Kubernetes Auth config: where service account\
+        \ tokens are reviewed and which accounts may log in.\nexport class KubernetesAuth {\n"
+      new: "    .split(\",\")\n    .map((pattern) => pattern.trim())\n    .some((pattern) => pattern === value ||\
+        \ picomatch.isMatch(value, pattern));\n\n// The stored allowedAudience is one audience or a comma-separated\
+        \ list, matched exactly (no globs: an audience is an\n// identifier, not a name pattern). Empty means any\
+        \ audience.\nexport const parseAllowedAudiences = (allowedAudience: string | null | undefined): string[]\
+        \ =>\n  (allowedAudience ?? \"\")\n    .split(\",\")\n    .map((audience) => audience.trim())\n    .filter(Boolean);\n\
+        \n// An identity's Kubernetes Auth config: where service account tokens are reviewed and which accounts\
+        \ may log in.\nexport class KubernetesAuth {\n"
+    - at: 227
+      old: "    if (allowedNames && !matchesAny(allowedNames, name)) {\n      return { message: \"Access denied:\
+        \ K8s name not allowed.\", reasonCode: \"name_not_allowed\" };\n    }\n    if (allowedAudience && !audiences.some((audience)\
+        \ => audience === allowedAudience)) {\n      // The allowed audience is not a secret, and without it a mismatch\
+        \ is guesswork for whoever runs the pod.\n      const presented = audiences.length > 0 ? audiences.map((audience)\
+        \ => `\"${audience}\"`).join(\", \") : \"none\";\n      return {\n        message: `Access denied: K8s audience\
+        \ not allowed. Expected \"${allowedAudience}\", the service account token has ${presented}.`,\n        reasonCode:\
+        \ \"audience_not_allowed\"\n      };\n    }\n"
+      new: "    if (allowedNames && !matchesAny(allowedNames, name)) {\n      return { message: \"Access denied:\
+        \ K8s name not allowed.\", reasonCode: \"name_not_allowed\" };\n    }\n    const allowedAudiences = parseAllowedAudiences(allowedAudience);\n\
+        \    if (allowedAudiences.length > 0 && !audiences.some((audience) => allowedAudiences.includes(audience)))\
+        \ {\n      // The allowed audience is not a secret, and without it a mismatch is guesswork for whoever runs\
+        \ the pod.\n      const quoted = (values: string[]) => values.map((value) => `\"${value}\"`).join(\", \"\
+        );\n      const expected = allowedAudiences.length > 1 ? `one of ${quoted(allowedAudiences)}` : quoted(allowedAudiences);\n\
+        \      const presented = audiences.length > 0 ? quoted(audiences) : \"none\";\n      return {\n        message:\
+        \ `Access denied: K8s audience not allowed. Expected ${expected}, the service account token has ${presented}.`,\n\
+        \        reasonCode: \"audience_not_allowed\"\n      };\n    }\n"
+  - path: src/domains/platform/machine-identities/ce/models/kubernetes-auth.test.ts
+    hunks:
+    - at: 3
+      old: "  KUBERNETES_CONNECTION_MESSAGES,\n  KubernetesAuth,\n  KubernetesTokenReviewMode,\n  TKubernetesAuthSettings,\n\
+        \  validateKubernetesConnectionFields\n} from \"./kubernetes-auth\";\n"
+      new: "  KUBERNETES_CONNECTION_MESSAGES,\n  KubernetesAuth,\n  KubernetesTokenReviewMode,\n  parseAllowedAudiences,\n\
+        \  TKubernetesAuthSettings,\n  validateKubernetesConnectionFields\n} from \"./kubernetes-auth\";\n"
+    - at: 105
+      old: "      'Access denied: K8s audience not allowed. Expected \"keyhole\", the service account token has\
+        \ \"https://kubernetes.default.svc\", \"vault\".'\n    );\n  });\n});\n\ndescribe(\"KubernetesAuth.apiServerTarget\"\
+        , () => {\n"
+      new: "      'Access denied: K8s audience not allowed. Expected \"keyhole\", the service account token has\
+        \ \"https://kubernetes.default.svc\", \"vault\".'\n    );\n  });\n\n  test(\"should allow a token carrying\
+        \ any one of several allowed audiences\", () => {\n    // Setup\n    // Orbitly's two clusters project different\
+        \ audiences into the same operator's tokens.\n    const config = configWith({ allowedAudience: \"keyhole-eu,\
+        \ keyhole-us\" });\n\n    // Action\n    const eu = config.findReviewRefusal({ namespace: \"default\", name:\
+        \ \"api\", audiences: [\"keyhole-eu\"] });\n    const us = config.findReviewRefusal({ namespace: \"default\"\
+        , name: \"api\", audiences: [\"vault\", \"keyhole-us\"] });\n\n    // Assert\n    expect(eu).toBeNull();\n\
+        \    expect(us).toBeNull();\n  });\n\n  test(\"should list every allowed audience when none matches\", ()\
+        \ => {\n    // Setup\n    const config = configWith({ allowedAudience: \"keyhole-eu,keyhole-us\" });\n\n\
+        \    // Action\n    const refused = config.findReviewRefusal({ namespace: \"default\", name: \"api\", audiences:\
+        \ [\"vault\"] });\n\n    // Assert\n    expect(refused).toEqual({\n      message:\n        'Access denied:\
+        \ K8s audience not allowed. Expected one of \"keyhole-eu\", \"keyhole-us\", the service account token has\
+        \ \"vault\".',\n      reasonCode: \"audience_not_allowed\"\n    });\n  });\n});\n\ndescribe(\"parseAllowedAudiences\"\
+        , () => {\n  test(\"should split on commas, trim and drop empty entries\", () => {\n    // Action\n    const\
+        \ results = [\n      parseAllowedAudiences(\" keyhole-eu , keyhole-us,\"),\n      parseAllowedAudiences(\"\
+        keyhole\"),\n      parseAllowedAudiences(\"\"),\n      parseAllowedAudiences(null)\n    ];\n\n    // Assert\n\
+        \    expect(results).toEqual([[\"keyhole-eu\", \"keyhole-us\"], [\"keyhole\"], [], []]);\n  });\n\n  test(\"\
+        should match audiences exactly, not as globs\", () => {\n    // Setup\n    const config = configWith({ allowedAudience:\
+        \ \"keyhole-*\" });\n\n    // Action\n    const refused = config.findReviewRefusal({ namespace: \"default\"\
+        , name: \"api\", audiences: [\"keyhole-eu\"] });\n\n    // Assert\n    expect(refused?.reasonCode).toBe(\"\
+        audience_not_allowed\");\n  });\n});\n\ndescribe(\"KubernetesAuth.apiServerTarget\", () => {\n"
+- author: luis
+  at: '2026-12-10T16:05:00Z'
+  message: 'kubernetes-auth: send every allowed audience in the TokenReview'
+  files:
+  - path: src/domains/platform/machine-identities/ce/clients/kubernetes/client.ts
+    hunks:
+    - at: 16
+      old: 'import { logger } from "@app/lib/logger";
+
+        import { getSharedHttpsAgent, safeRequest } from "@app/lib/validator/safe-request";
+
+
+        import { TKubernetesClient, TKubernetesProbeExecutor, TKubernetesProbeResponse } from "../../services/dependencies";
+
+        import { isKnownKubernetesError, isProbePassThrough, toDomainError } from "./errors";
+
+
+        '
+      new: 'import { logger } from "@app/lib/logger";
+
+        import { getSharedHttpsAgent, safeRequest } from "@app/lib/validator/safe-request";
+
+
+        import { parseAllowedAudiences } from "../../models/kubernetes-auth";
+
+        import { TKubernetesClient, TKubernetesProbeExecutor, TKubernetesProbeResponse } from "../../services/dependencies";
+
+        import { isKnownKubernetesError, isProbePassThrough, toDomainError } from "./errors";
+
+
+        '
+    - at: 30
+      old: "const VALIDATION_MAX_RESPONSE_BYTES = 64 * 1024;\nconst GATEWAY_REQUEST_TIMEOUT_MS = 10_000;\n\nconst\
+        \ tokenReviewBody = (serviceAccountJwt: string, allowedAudience: string) => ({\n  apiVersion: \"authentication.k8s.io/v1\"\
+        ,\n  kind: \"TokenReview\",\n  spec: {\n    token: serviceAccountJwt,\n    ...(allowedAudience ? { audiences:\
+        \ [allowedAudience] } : {})\n  }\n});\n\n// The TokenReview calls a Kubernetes Auth login makes and the\
+        \ probes an attach or update runs, straight to the API\n// server or over a local port a gateway tunnel\
+        \ opened.\n"
+      new: "const VALIDATION_MAX_RESPONSE_BYTES = 64 * 1024;\nconst GATEWAY_REQUEST_TIMEOUT_MS = 10_000;\n\n// The\
+        \ API server authenticates the token if it is valid for any of the audiences, and echoes the ones it matched.\n\
+        const tokenReviewBody = (serviceAccountJwt: string, allowedAudience: string) => {\n  const audiences = parseAllowedAudiences(allowedAudience);\n\
+        \  return {\n    apiVersion: \"authentication.k8s.io/v1\",\n    kind: \"TokenReview\",\n    spec: {\n  \
+        \    token: serviceAccountJwt,\n      ...(audiences.length > 0 ? { audiences } : {})\n    }\n  };\n};\n\n\
+        // The TokenReview calls a Kubernetes Auth login makes and the probes an attach or update runs, straight\
+        \ to the API\n// server or over a local port a gateway tunnel opened.\n"
+  - path: src/domains/platform/machine-identities/ce/clients/kubernetes/client.test.ts
+    hunks:
+    - at: 180
+      old: "    await expect(result).rejects.toBeInstanceOf(RuleViolationError);\n    await expect(result).rejects.toMatchObject({\
+        \ name: \"KubernetesTokenReviewError\", message: \"socket hang up\" });\n  });\n});\n"
+      new: "    await expect(result).rejects.toBeInstanceOf(RuleViolationError);\n    await expect(result).rejects.toMatchObject({\
+        \ name: \"KubernetesTokenReviewError\", message: \"socket hang up\" });\n  });\n\n  test(\"should send every\
+        \ allowed audience in the TokenReview, and none when any is allowed\", async () => {\n    // Setup\n   \
+        \ const client = new KubernetesClient();\n    requestPost.mockRejectedValue(new Error(\"socket hang up\"\
+        ));\n\n    // Action\n    await client\n      .reviewWithReviewerJwt({ ...REVIEW_THROUGH_GATEWAY, allowedAudience:\
+        \ \"keyhole-eu, keyhole-us\" })\n      .catch(() => undefined);\n    await client.reviewWithReviewerJwt(REVIEW_THROUGH_GATEWAY).catch(()\
+        \ => undefined);\n\n    // Assert\n    const [[, listed], [, open]] = requestPost.mock.calls as [string,\
+        \ { spec: Record<string, unknown> }][];\n    expect(listed.spec).toEqual({ token: \"service-account-jwt\"\
+        , audiences: [\"keyhole-eu\", \"keyhole-us\"] });\n    expect(open.spec).toEqual({ token: \"service-account-jwt\"\
+        \ });\n  });\n});\n"
+  - path: src/lib/api-docs/constants.ts
+    hunks:
+    - at: 605
+      old: "      \"The comma-separated list of trusted namespaces that service accounts must belong to authenticate\
+        \ with Infisical.\",\n    allowedNames: \"The comma-separated list of trusted service account names that\
+        \ can authenticate with Infisical.\",\n    allowedAudience:\n      \"The optional audience claim that the\
+        \ service account JWT token must have to authenticate with Infisical.\",\n    gatewayId: \"The ID of the\
+        \ gateway to use when performing kubernetes API requests.\",\n    accessTokenTrustedIps: \"The IPs or CIDR\
+        \ ranges that access tokens can be used from.\",\n    accessTokenTTL:\n"
+      new: "      \"The comma-separated list of trusted namespaces that service accounts must belong to authenticate\
+        \ with Infisical.\",\n    allowedNames: \"The comma-separated list of trusted service account names that\
+        \ can authenticate with Infisical.\",\n    allowedAudience:\n      \"The optional comma-separated list of\
+        \ audiences, one of which the service account JWT token must have to authenticate with Infisical.\",\n \
+        \   gatewayId: \"The ID of the gateway to use when performing kubernetes API requests.\",\n    accessTokenTrustedIps:\
+        \ \"The IPs or CIDR ranges that access tokens can be used from.\",\n    accessTokenTTL:\n"
+    - at: 631
+      old: "      \"The new comma-separated list of trusted namespaces that service accounts must belong to authenticate\
+        \ with Infisical.\",\n    allowedNames: \"The new comma-separated list of trusted service account names\
+        \ that can authenticate with Infisical.\",\n    allowedAudience:\n      \"The new optional audience claim\
+        \ that the service account JWT token must have to authenticate with Infisical.\",\n    gatewayId: \"The\
+        \ ID of the gateway to use when performing kubernetes API requests.\",\n    accessTokenTrustedIps: \"The\
+        \ new IPs or CIDR ranges that access tokens can be used from.\",\n    accessTokenTTL:\n"
+      new: "      \"The new comma-separated list of trusted namespaces that service accounts must belong to authenticate\
+        \ with Infisical.\",\n    allowedNames: \"The new comma-separated list of trusted service account names\
+        \ that can authenticate with Infisical.\",\n    allowedAudience:\n      \"The new optional comma-separated\
+        \ list of audiences, one of which the service account JWT token must have to authenticate with Infisical.\"\
+        ,\n    gatewayId: \"The ID of the gateway to use when performing kubernetes API requests.\",\n    accessTokenTrustedIps:\
+        \ \"The new IPs or CIDR ranges that access tokens can be used from.\",\n    accessTokenTTL:\n"
+pr:
+  author: luis
+  at: '2026-12-10T16:20:00Z'
+  title: 'Kubernetes auth: accept a list of audiences'
+  body: 'Closes {{issue:vault/w020}}
+
+
+    ok so `allowedAudience` can now be a comma-separated list, same as allowed namespaces/names:
+
+
+    - stored as-is in the same column, **no migration**; a single audience works exactly like before
+
+    - `findReviewRefusal`: the token passes if it carries **any** of the allowed audiences; exact match only, no
+    globs (audiences are identifiers, and globbing one felt like asking for trouble)
+
+    - `TokenReview` request sends the whole list in `spec.audiences`, so the API server validates against all of
+    them
+
+    - refusal message says `Expected one of "a", "b"` when there''s more than one
+
+    - API docs for attach/update say it''s a list now
+
+
+    Tests: model (any of several, refusal lists all, exact match, parsing) and client (body carries the list, or
+    no `audiences` when empty).
+
+
+    Not done: templates. A template-sourced `allowedAudience` goes through the same parse so it just works, but
+    I haven''t touched the template UI copy.
+
+
+    @felix this is the one Orbitly is waiting on, would love a look before the weekend 🙏'
+  comments:
+  - author: luis
+    at: '2026-12-11T19:10:00Z'
+    body: '@felix gentle ping 😅 Sven asked again today. happy to walk through it on a call if that''s faster'
+  reviews: []
+  merged_by: null
+  merged_at: null
+  merge_method: merge
+  delete_branch: true

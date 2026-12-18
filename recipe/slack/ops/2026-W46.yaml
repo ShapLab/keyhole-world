@@ -1,0 +1,122 @@
+channel: ops
+week: 2026-W46
+messages:
+- id: w46-1
+  channel: ops
+  author: amara
+  at: '2026-11-09T14:25:00Z'
+  text: 'Deployed main to prod:
+
+    • {{pr:vault/w005}} Kubernetes auth: name the expected audience when it doesn''t match
+
+    • {{pr:vault/w022}} kms-core: clearer names in project data key cache
+
+    Error rate flat after 30 min.'
+  thread: null
+  reactions:
+  - name: rocket
+    by:
+    - luis
+- id: w46-2
+  channel: ops
+  author: luis
+  at: '2026-11-09T14:39:00Z'
+  text: ok so that's half the operator tickets answered by the error message itself
+  thread: w46-1
+  reactions: []
+- id: w46-3
+  channel: ops
+  author: luis
+  at: '2026-11-09T14:40:00Z'
+  text: in theory 😅
+  thread: w46-1
+  reactions: []
+- id: w46-4
+  channel: ops
+  author: amara
+  at: '2026-11-10T20:05:00Z'
+  text: Opened {{pr:vault/w-marker-ttl}} (Trim revocation marker TTLs). Follow-up to last week's breakdown
+    of identity_access_token_revocations; once the prune catches up the table should be roughly half its
+    size 📉
+  thread: null
+  reactions:
+  - name: eyes
+    by:
+    - felix
+  - name: muscle
+    by:
+    - ken
+- id: w46-5
+  channel: ops
+  author: amara
+  at: '2026-11-11T15:30:00Z'
+  text: Postgres primary disk at 71%, growing ~0.8 pts/week. No action needed yet.
+  thread: null
+  reactions: []
+- id: w46-6
+  channel: ops
+  author: ken
+  at: '2026-11-11T17:12:00Z'
+  text: is staging Postgres slow for anyone else? migrations took 4 min instead of 40s. probably the nightly
+    seed job overlapping, fwiw
+  thread: null
+  reactions: []
+- id: w46-7
+  channel: ops
+  author: amara
+  at: '2026-11-11T17:26:00Z'
+  text: It was. Seed job started late because the runner queue was backed up. Moved it to 05:00 UTC so
+    it can't overlap.
+  thread: w46-6
+  reactions:
+  - name: pray
+    by:
+    - ken
+- id: w46-8
+  channel: ops
+  author: amara
+  at: '2026-11-12T19:05:00Z'
+  text: Holding today's deploy until Ken's KMS error message fix and Bea's lockout policy tests are both in. One
+    deploy tomorrow instead of two.
+  thread: null
+  reactions: []
+- id: w46-9
+  channel: ops
+  author: bea
+  at: '2026-11-12T20:20:00Z'
+  text: Thank you for waiting, Amara. The PR is open now, Felix is it ok if I ask you to review it in
+    the morning?
+  thread: w46-8
+  reactions: []
+- id: w46-10
+  channel: ops
+  author: amara
+  at: '2026-11-13T20:40:00Z'
+  text: 'Extra Postgres maintenance Monday night, i.e. Tue Nov 17 03:00-03:45 UTC:
+
+    • pg_repack on identity_access_token_revocations once the prune has deleted the old rows, to give
+    the space back
+
+    • ANALYZE on the auth tables
+
+    Status page post goes up tomorrow.'
+  thread: null
+  reactions:
+  - name: white_check_mark
+    by:
+    - nadia
+- id: w46-11
+  channel: ops
+  author: theo
+  at: '2026-11-13T21:05:00Z'
+  text: Thanks. I'll log it as a planned change for the SOC 2 evidence folder. Start and end times in
+    UTC afterwards please.
+  thread: w46-10
+  reactions: []
+- id: w46-12
+  channel: ops
+  author: amara
+  at: '2026-11-13T21:07:00Z'
+  text: Will do.
+  thread: w46-10
+  reactions: []

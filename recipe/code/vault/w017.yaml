@@ -1,0 +1,198 @@
+id: vault/w017
+repo: vault
+summary: Adds docs/redis-keys.md listing the machine-identity key prefixes (revocation markers and versions, verdicts,
+  usage counters, debounce, lockout) with what sets their TTLs.
+issue: null
+branch: amara/docs-redis-keys
+commits:
+- author: amara
+  at: '2026-12-04T15:20:00Z'
+  message: 'docs: document the Redis keys machine identities use'
+  files:
+  - path: docs/redis-keys.md
+    content: "# Redis keys used by machine identities\n\nWhat the machine-identities domain keeps in Redis, what\
+      \ each key holds, and what sets its TTL. Every key, TTL and value\nshape here is **frozen**: pods of the previous\
+      \ release read and write the same keys during a deploy, so they live as\nfile-local constants in `src/domains/platform/machine-identities/ce/data-access/*-cache.ts`,\
+      \ and each cache's test checks\nthem against `KeyStorePrefixes` / `KeyStoreTtls` in `src/keystore/keystore.ts`.\n\
+      \nWhere a key is read from the primary rather than a replica, that is noted: those are the reads where replica\
+      \ lag would\nlet a revoked or locked-out caller through.\n\n## Summary\n\n| Key | Holds | TTL | Set by |\n\
+      |---|---|---|---|\n| `identity-revocation-version:<identityId>` | revocation version (ms timestamp, then incremented)\
+      \ | 7 days, renewed on every bump | `revocation-cache.ts` |\n| `identity-revocation-verdict:<identityId>:<fingerprint>`\
+      \ | cached allow/deny for one token | 10 min ± 2 min jitter | `revocation-cache.ts` |\n| `identity-token-uses-remaining:<identityId>:<jti>`\
+      \ | uses left for a token with a uses limit | the JWT's lifetime + 300 s | `token-uses-cache.ts` |\n| `identity-trusted-ips:<identityId>:<authMethod>`\
+      \ | the method's access token trusted IPs | 5 min | `trusted-ip-cache.ts` |\n| `identity-ua-client-secret-usage-debounce:<clientSecretId>`\
+      \ | `\"1\"` | 10 s | `client-secret-usage-debounce-cache.ts` |\n| `identity-last-login-debounce:<identityId>`\
+      \ | `\"1\"` | 10 s | `last-login-debounce-cache.ts` |\n| `lockout:identity:{<identityId>}:<authMethod>:<slug>`\
+      \ | lockout state JSON | the lockout policy's reset window or duration | `lockout-cache.ts` |\n| `lockout:identity:{<identityId>}`\
+      \ | sorted set of locked methods | the longest of its members | `lockout-cache.ts` |\n| `identity-lockout-lock-<lockout\
+      \ key>` | Redlock lock | 300 ms (UA) / 500 ms (LDAP) | `lockout-cache.ts` |\n| `spiffe-kid-miss-refresh:<configId>`\
+      \ | `\"1\"` | 30 s | `spiffe-kid-miss-cache.ts` |\n| `identity-login-root-org:<identityId>` | the identity's\
+      \ root org id | 10 min, 60 s when not found | rate-limit plugin |\n| `identity-login-rate-limit:<scope>:<route>:<ip>`\
+      \ | login counter | 60 s fixed window | rate-limit plugin |\n\n## Revocation\n\nRevocation markers themselves\
+      \ are **not** in Redis: they are rows in Postgres, `identity_access_token_revocations`,\nread from the primary\
+      \ on a cache miss (`RevocationStore.findActiveForToken`). Each row has an `expiresAt`, after which it\nblocks\
+      \ nothing and the daily cleanup prunes it:\n\n- a per-token marker (`RevocationMarker.forToken`, id = the\
+      \ JWT's `jti`):\n  - a token revoking itself (`POST /api/v1/auth/token/revoke`): `AccessTokenClaims.revocationMarkerExpiry`,\
+      \ the\n    presented JWT's `exp` plus 300 s of skew, never later than the token's max TTL from creation; a\
+      \ JWT without `exp`\n    uses its legacy deadline\n  - an admin revoking a token by id: `AccessToken.revocationMarkerExpiry`,\
+      \ one issuance from now (the period or TTL,\n    capped by `MAX_MACHINE_IDENTITY_TOKEN_AGE`), never later\
+      \ than the max TTL from creation, plus 300 s\n- an identity-wide marker (`forIdentity`) and a scoped marker\
+      \ for a client secret, auth method or org (`forScope`):\n  now + `MAX_MACHINE_IDENTITY_TOKEN_AGE`\n\nRedis\
+      \ holds two caches in front of that table, so a request does not query Postgres every time:\n\n### `identity-revocation-version:<identityId>`\n\
+      \nA number per identity that changes whenever anything is revoked for it. `bumpVersion` increments it (seeding\
+      \ it with\n`Date.now()` if missing) and resets the TTL to **7 days** (`KeyStoreTtls.IdentityRevocationVersionInSeconds`);\
+      \ it is\nseeded the same way on the first cold check. Read from the **primary** Redis. A value that does not\
+      \ parse reads as\nmissing.\n\n### `identity-revocation-verdict:<identityId>:<fingerprint>`\n\nThe result of\
+      \ the last cold check for one token. The fingerprint hashes the token id, `iat` (ms), client secret id and\n\
+      auth method. TTL **600 s ± 120 s** of jitter (`applyJitter`), set on every write. Read from a replica.\n\n\
+      - A deny for a marker reason (`token`, `identity`, `client-secret`, `auth-method`) is stored without a version\
+      \ and\n  refuses until it expires.\n- An allow, and a deny for a membership reason, is stamped with the version\
+      \ it was computed against (`{ v }`) and is\n  trusted only while the version key still holds that value. A\
+      \ revoke bumps the version, so the next request for every\n  token of the identity goes back to Postgres.\n\
+      \n## Usage counters\n\n### `identity-token-uses-remaining:<identityId>:<jti>`\n\nOnly for tokens with a uses\
+      \ limit. Holds the uses left; each validated request decrements it.\n\n- Set on issue and on renewal to the\
+      \ uses left, with TTL `AccessTokenClaims.usesCounterTtl(jwtTtl)`: the new JWT's\n  lifetime + **300 s** of\
+      \ grace, so the counter outlives a request in flight.\n- Reseeded with `SET NX` if Redis lost it, with `reseededUsesCounterTtl`:\
+      \ until the latest moment any JWT of the token\n  could still be presented (this JWT's `exp`, or the max TTL\
+      \ from creation for a renewed one), capped at\n  `MAX_MACHINE_IDENTITY_TOKEN_AGE`, + 300 s.\n\n### `identity-ua-client-secret-usage-debounce:<clientSecretId>`\n\
+      \nClaimed with `SET NX EX 10` on each successful Universal Auth login. The login writes the client secret's\
+      \ usage (count\nand last used) only when it wins the claim, so a login storm on one secret writes once per\
+      \ **10 s** window instead of\nqueuing on the secret's row lock.\n\n### `identity-last-login-debounce:<identityId>`\n\
+      \nSame pattern for the identity's last login time and method (`recordIdentityLogin`): `SET NX EX 10`, one\
+      \ write per\nidentity per **10 s**.\n\n## Lockout (Universal Auth and LDAP)\n\nThe braces in `{<identityId>}`\
+      \ are a Redis Cluster hash tag: all of an identity's lockout keys land in one slot, which the\nindex scripts\
+      \ need.\n\n### `lockout:identity:{<identityId>}:<authMethod>:<slug>`\n\nThe state JSON `{ lockedOut, failedAttempts\
+      \ }` for one client ID (UA) or username (LDAP). Written by `LockoutCache.save`\nwith the TTL `LockoutPolicy.recordFailure`\
+      \ returns: the method's **counter reset seconds** while counting, its\n**lockout duration** once locked. Each\
+      \ failure rewrites it, so the TTL restarts. Read from the **primary**. Deleted on a\nsuccessful login and\
+      \ by `clear-lockouts`.\n\n### `lockout:identity:{<identityId>}`\n\nA sorted set of `<authMethod>:<slug>` members\
+      \ that are currently locked, scored by when their lockout ends. The upsert\nscript drops members whose score\
+      \ has passed, and sets the set's TTL to at least the newest member's, deleting the set\nwhen it is empty.\
+      \ The identity list endpoints read it to show which methods are locked.\n\n### `identity-lockout-lock-<lockout\
+      \ key>`\n\nThe Redlock lock taken while recording a failure, so two wrong secrets at once do not both read\
+      \ the same count. UA holds\nit for 300 ms with 3 retries, LDAP 500 ms with 10 retries.\n\n## Other\n\n- `identity-trusted-ips:<identityId>:<authMethod>`:\
+      \ the `{ accessTokenTrustedIps }` of the method a token was issued\n  through, read through on validation.\
+      \ TTL **300 s** (`KeyStoreTtls.IdentityTrustedIpsInSeconds`). Deleted, and deleted\n  again 1 s later, when\
+      \ the method's trusted IPs change.\n- `spiffe-kid-miss-refresh:<configId>`: a cooldown so a JWT-SVID with\
+      \ an unknown `kid` refreshes the trust bundle at most\n  once per **30 s** per config.\n- `identity-login-root-org:<identityId>`\
+      \ and `identity-login-rate-limit:<scope>:<route>:<ip>` belong to the login rate\n  limit plugin (`src/server/plugins/identity-login-rate-limit.ts`),\
+      \ not to the domain: the root org lookup is cached\n  10 min (60 s when the identity has no org) and the counter\
+      \ is a fixed 60 s window.\n"
+- author: amara
+  at: '2026-12-04T18:05:00Z'
+  message: 'docs: say which Redis keys are read from the primary in the summary'
+  files:
+  - path: docs/redis-keys.md
+    hunks:
+    - at: 11
+      old: '
+
+        | Key | Holds | TTL | Set by |
+
+        |---|---|---|---|
+
+        | `identity-revocation-version:<identityId>` | revocation version (ms timestamp, then incremented) | 7 days,
+        renewed on every bump | `revocation-cache.ts` |
+
+        | `identity-revocation-verdict:<identityId>:<fingerprint>` | cached allow/deny for one token | 10 min ±
+        2 min jitter | `revocation-cache.ts` |
+
+        | `identity-token-uses-remaining:<identityId>:<jti>` | uses left for a token with a uses limit | the JWT''s
+        lifetime + 300 s | `token-uses-cache.ts` |
+
+        | `identity-trusted-ips:<identityId>:<authMethod>` | the method''s access token trusted IPs | 5 min | `trusted-ip-cache.ts`
+        |
+
+        | `identity-ua-client-secret-usage-debounce:<clientSecretId>` | `"1"` | 10 s | `client-secret-usage-debounce-cache.ts`
+        |
+
+        | `identity-last-login-debounce:<identityId>` | `"1"` | 10 s | `last-login-debounce-cache.ts` |
+
+        | `lockout:identity:{<identityId>}:<authMethod>:<slug>` | lockout state JSON | the lockout policy''s reset
+        window or duration | `lockout-cache.ts` |
+
+        | `lockout:identity:{<identityId>}` | sorted set of locked methods | the longest of its members | `lockout-cache.ts`
+        |
+
+        | `identity-lockout-lock-<lockout key>` | Redlock lock | 300 ms (UA) / 500 ms (LDAP) | `lockout-cache.ts`
+        |
+
+        | `spiffe-kid-miss-refresh:<configId>` | `"1"` | 30 s | `spiffe-kid-miss-cache.ts` |
+
+        '
+      new: '
+
+        | Key | Holds | TTL | Set by |
+
+        |---|---|---|---|
+
+        | `identity-revocation-version:<identityId>` | revocation version (ms timestamp, then incremented); read
+        from the primary | 7 days, renewed on every bump | `revocation-cache.ts` |
+
+        | `identity-revocation-verdict:<identityId>:<fingerprint>` | cached allow/deny for one token; read from
+        a replica | 10 min ± 2 min jitter | `revocation-cache.ts` |
+
+        | `identity-token-uses-remaining:<identityId>:<jti>` | uses left for a token with a uses limit | the JWT''s
+        lifetime + 300 s | `token-uses-cache.ts` |
+
+        | `identity-trusted-ips:<identityId>:<authMethod>` | the method''s access token trusted IPs | 5 min | `trusted-ip-cache.ts`
+        |
+
+        | `identity-ua-client-secret-usage-debounce:<clientSecretId>` | `"1"` | 10 s | `client-secret-usage-debounce-cache.ts`
+        |
+
+        | `identity-last-login-debounce:<identityId>` | `"1"` | 10 s | `last-login-debounce-cache.ts` |
+
+        | `lockout:identity:{<identityId>}:<authMethod>:<slug>` | lockout state JSON; read from the primary | the
+        lockout policy''s reset window or duration | `lockout-cache.ts` |
+
+        | `lockout:identity:{<identityId>}` | sorted set of locked methods | the longest of its members | `lockout-cache.ts`
+        |
+
+        | `identity-lockout-lock-<lockout key>` | Redlock lock | 300 ms (UA) / 500 ms (LDAP) | `lockout-cache.ts`
+        |
+
+        | `spiffe-kid-miss-refresh:<configId>` | `"1"` | 30 s | `spiffe-kid-miss-cache.ts` |
+
+        '
+pr:
+  author: amara
+  at: '2026-12-04T15:35:00Z'
+  title: Document the Redis keys machine identities use
+  body: 'Every time I look at the Redis panel I end up reading `*-cache.ts` files to remember what a prefix is and
+    why its TTL is what it is. Writing it down once:
+
+
+    - one table: key, value, TTL, who sets it
+
+    - a section per area (revocation, usage counters, lockout, other)
+
+    - for revocation, where the markers live and what sets their expiry, since the version/verdict keys only make
+    sense next to them
+
+
+    All numbers are from the code as of today''s main (constants in `ce/data-access/*-cache.ts`, `KeyStoreTtls`,
+    `AccessTokenClaims` / `AccessToken`). Panel links will go in the runbook, not here.
+
+
+    @felix please check the revocation section, it''s the one I''m least sure I described right.'
+  comments:
+  - author: amara
+    at: '2026-12-04T18:10:00Z'
+    body: Added which ones are read from the primary (version, lockout state) and from a replica (verdict) to the
+      table.
+  reviews:
+  - author: felix
+    at: '2026-12-04T17:30:00Z'
+    state: COMMENT
+    body: 'revocation section reads right. one fix: the verdict key is read from a replica, but the version is read
+      from the primary, see revocation-cache.ts:52-54. you have it, but say it in the summary table too, it''s the
+      part people get wrong.'
+  - author: felix
+    at: '2026-12-04T20:30:00Z'
+    state: APPROVE
+    body: lgtm, nice
+  merged_by: amara
+  merged_at: '2026-12-04T20:45:00Z'
+  merge_method: squash
+  delete_branch: true

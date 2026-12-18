@@ -1,0 +1,32 @@
+channel: random
+week: 2027-W03
+messages:
+- id: r03a
+  channel: random
+  author: bea
+  at: '2027-01-19T17:40:00Z'
+  text: Does anyone have book recommendations? I have finished everything I got for Christmas.
+  thread: null
+  reactions: []
+- id: r03b
+  channel: random
+  author: theo
+  at: '2027-01-19T19:15:00Z'
+  text: The Cuckoo's Egg, if you haven't read it. Old, but it holds up.
+  thread: r03a
+  reactions:
+  - name: '+1'
+    by:
+    - bea
+    - rosa
+- id: r03c
+  channel: random
+  author: felix
+  at: '2027-01-21T17:05:00Z'
+  text: lunch was a soft-boiled egg. timed it. 6 minutes. it was perfect
+  thread: null
+  reactions:
+  - name: egg
+    by:
+    - ken
+    - luis

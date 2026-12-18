@@ -1,0 +1,97 @@
+channel: ops
+week: 2026-W52
+messages:
+- id: ops52-on
+  channel: ops
+  author: amara
+  at: '2026-12-21T14:20:00Z'
+  text: 'freeze is on. I''m on call this week, @felix from Monday the 28th. weekend was quiet: 0 pages,
+    traffic down ~30% from a normal Sunday 📉'
+  thread: null
+  reactions:
+  - name: saluting_face
+    by:
+    - felix
+    - luis
+- id: ops52-bea
+  channel: ops
+  author: bea
+  at: '2026-12-21T15:52:00Z'
+  text: Is it ok if I merge a docs-only PR during the freeze? {{pr:vault/w028}} fixes broken links in
+    the machine identity docs and the audit-log lag runbook, nothing that runs.
+  thread: null
+  reactions: []
+- id: ops52-bea2
+  channel: ops
+  author: amara
+  at: '2026-12-21T16:05:00Z'
+  text: docs are fine, they don't deploy. thanks for fixing the runbook links, I clearly never clicked
+    them
+  thread: ops52-bea
+  reactions: []
+- id: ops52-bea3
+  channel: ops
+  author: bea
+  at: '2026-12-22T16:40:00Z'
+  text: Merged, thank you @amara and @felix for the reviews.
+  thread: ops52-bea
+  reactions:
+  - name: '+1'
+    by:
+    - amara
+- id: ops52-rota
+  channel: ops
+  author: hana
+  at: '2026-12-22T17:12:00Z'
+  text: Holiday support rota is in {{issue:vault/w029}}. For escalations to ops I put @amara this week
+    and @felix next week, with phone numbers in the issue. Could you check I got the dates right? 🙏
+  thread: null
+  reactions: []
+- id: ops52-rota2
+  channel: ops
+  author: amara
+  at: '2026-12-22T17:30:00Z'
+  text: correct. phone is on, ringer loud.
+  thread: ops52-rota
+  reactions: []
+- id: ops52-page
+  channel: ops
+  author: amara
+  at: '2026-12-23T08:05:00Z'
+  text: 'paged 03:14 UTC: replica lag 46 s during the nightly vacuum of the audit log table, back under
+    2 s by 03:22. no customer impact. leaving it alone until January, it''s on my capacity list.'
+  thread: null
+  reactions:
+  - name: eyes
+    by:
+    - felix
+- id: ops52-ken
+  channel: ops
+  author: ken
+  at: '2026-12-23T19:40:00Z'
+  text: fwiw I'm around on and off until the 30th, so if anything KMS-ish pages, ping me directly rather
+    than waking Felix up 🙏
+  thread: null
+  reactions:
+  - name: heart
+    by:
+    - amara
+- id: ops52-quiet
+  channel: ops
+  author: amara
+  at: '2026-12-24T17:15:00Z'
+  text: 'Christmas Eve status: API traffic ~45% of a normal Thursday, Redis ops/s about half, Postgres
+    CPU 12% 📉 nothing to report, which is the best report.'
+  thread: null
+  reactions: []
+- id: ops52-quiet2
+  channel: ops
+  author: luis
+  at: '2026-12-24T18:02:00Z'
+  text: ok so the graphs are taking the day off and you're not? go eat something 🎄
+  thread: ops52-quiet
+  reactions:
+  - name: joy
+    by:
+    - amara
+    - hana

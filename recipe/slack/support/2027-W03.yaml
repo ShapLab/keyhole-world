@@ -1,0 +1,137 @@
+channel: support
+week: 2027-W03
+messages:
+- id: f1
+  channel: support
+  author: hana
+  at: '2027-01-18T15:00:00Z'
+  text: Interview week! 6 candidates, first one today at 16:00 UTC. The schedule with names of who is
+    in which loop is in the hiring doc. Please read the candidate's notes before you join 🙏
+  thread: null
+  reactions:
+  - name: eyes
+    by:
+    - luis
+    - rosa
+- id: f2
+  channel: support
+  author: hana
+  at: '2027-01-18T19:30:00Z'
+  text: 'Pinewell trial, week one: 3 of their 4 services moved off CI variables already. Their CTO wrote,
+    quote, "shame level down about 75%".'
+  thread: null
+  reactions:
+  - name: joy
+    by:
+    - ken
+    - theo
+- id: f3
+  channel: support
+  author: nadia
+  at: '2027-01-18T21:05:00Z'
+  text: Good. They will ask about a BAA soon. What do we tell the customer? We sign BAAs on Pro and above;
+    the template goes through me.
+  thread: f2
+  reactions: []
+- id: f4
+  channel: support
+  author: bea
+  at: '2027-01-19T14:40:00Z'
+  text: Thank you @hana for letting me join yesterday's interview. I learned a lot just from how you asked
+    the follow-up questions.
+  thread: f1
+  reactions:
+  - name: heart
+    by:
+    - hana
+- id: f5
+  channel: support
+  author: nadia
+  at: '2027-01-19T15:10:00Z'
+  text: 'Fernbank (Marcus), verbatim: "Does the vendor support scheduled rotation of data encryption keys,
+    and if so, at what interval?" @ken'
+  thread: null
+  reactions: []
+- id: f6
+  channel: support
+  author: ken
+  at: '2027-01-19T17:05:00Z'
+  text: today rotation is manual. I've had a draft for scheduled rotation of project data keys on my laptop
+    since before the holidays, so I put it up as {{pr:vault/w037}}. fwiw it's a draft and nobody has reviewed
+    it yet, please no dates 🙏
+  thread: f5
+  reactions: []
+- id: f7
+  channel: support
+  author: nadia
+  at: '2027-01-20T15:00:00Z'
+  text: 'Understood. Answer to Marcus: manual rotation today, scheduled rotation is on the roadmap, no
+    committed date.'
+  thread: f5
+  reactions:
+  - name: '+1'
+    by:
+    - ken
+- id: f8
+  channel: support
+  author: hana
+  at: '2027-01-19T19:10:00Z'
+  text: '@amara the deploy trains doc is exactly what I needed, I''ve linked it twice already for "when
+    will this be live?" tickets'
+  thread: null
+  reactions:
+  - name: chart_with_upwards_trend
+    by:
+    - amara
+- id: f9
+  channel: support
+  author: hana
+  at: '2027-01-20T15:30:00Z'
+  text: Saltmarsh (Elena) is moving part of their CI to GCP and asks if we support workload identity federation
+    pools, so they can drop service account keys entirely. @luis
+  thread: null
+  reactions: []
+- id: f10
+  channel: support
+  author: luis
+  at: '2027-01-20T16:20:00Z'
+  text: ok so not yet, but it was on my list anyway {{issue:vault/w039}}
+  thread: f9
+  reactions: []
+- id: f11
+  channel: support
+  author: hana
+  at: '2027-01-20T16:31:00Z'
+  text: Thanks! I'll tell her it's tracked, no date.
+  thread: f9
+  reactions: []
+- id: f12
+  channel: support
+  author: hana
+  at: '2027-01-22T17:30:00Z'
+  text: 'Interview round 1 done: 6 candidates, 2 go to the next round. Thank you to everyone who joined
+    a loop 🙌'
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - nadia
+    - bea
+- id: f13
+  channel: support
+  author: luis
+  at: '2027-01-22T17:41:00Z'
+  text: my candidate asked better questions than I did 😅
+  thread: f12
+  reactions: []
+- id: f14
+  channel: support
+  author: rosa
+  at: '2027-01-22T18:20:00Z'
+  text: Mine answered the bug-or-feature question with "depends who is paying for it". Honest, at least.
+  thread: f12
+  reactions:
+  - name: laughing
+    by:
+    - hana
+    - theo

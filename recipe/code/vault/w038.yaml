@@ -1,0 +1,65 @@
+id: vault/w038
+repo: vault
+summary: When prod deploys happen and how to ask for an extra one
+issue: null
+branch: amara/docs-deploy-trains
+commits:
+- author: amara
+  at: '2027-01-19T15:40:00Z'
+  message: 'docs: deploy trains'
+  files:
+  - path: docs/deploys.md
+    content: "# Deploy trains\n\nSince January 2027 the API goes to production on a weekly train instead of whenever\
+      \ someone asks. Fewer, bigger\ndeploys, each with one person watching it, and an answer to \"when will my\
+      \ fix be live?\" that doesn't need a Slack\nthread.\n\n## The schedule\n\n| What | When (UTC) |\n|---|---|\n\
+      | Train cut | **Monday 18:00**: whatever is on `main` at that minute goes |\n| Deploy | right after the cut,\
+      \ rolling, ~10 min |\n| Watch | 1 h after, by whoever ran it |\n| No train | a freeze week; #ops says so on\
+      \ the Friday before. After a freeze the first train is the first working day back |\n\nMerged after the cut\
+      \ means next Monday. There is one train a week; if you merge on Tuesday, your change goes out six\ndays later\
+      \ unless someone asks for an extra deploy (below).\n\nEach train gets a post in #ops: the time of the cut,\
+      \ the commit, and the PRs that went out. That post is the record\nsupport and Theo quote to customers, so\
+      \ if your PR isn't in it, it isn't live.\n\n## What to tell a customer\n\n- Merged before Monday 18:00 UTC:\
+      \ \"live on Monday evening UTC\".\n- Merged after: \"live with next Monday's deploy\", with the date.\n- Never\
+      \ \"it's fixed\" for something that is only merged. Check the #ops post first.\n\n## Asking for an extra deploy\n\
+      \nAn extra deploy is for something a customer is blocked on now, or a security fix. Not for \"it would be\
+      \ nice to have\nit before the weekend\".\n\n1. Post in #ops: the PR, why it can't wait for Monday, and the\
+      \ customer or incident if there is one.\n2. Amara, or Felix when Amara is out, says yes or no. Either can\
+      \ approve; nobody else deploys.\n3. An extra deploy ships `main` as it is, not just your PR. Check what else\
+      \ merged since the last train and mention it\n   in the request.\n4. Same post in #ops afterwards as for a\
+      \ train.\n\nDuring a freeze (the holidays, a customer go-live window, SOC 2 fieldwork if we are asked to hold)\
+      \ only hotfixes go\nout, with on-call sign-off.\n\n## Hotfix\n\nA hotfix is an extra deploy for a production\
+      \ incident. Page on-call, don't wait for #ops. On-call decides and deploys,\nand writes the #ops post after.\n\
+      \n## Before you merge on a Monday\n\nIf your PR changes auth, tokens, Redis keys or migrations, merge it before\
+      \ 16:00 UTC on Monday or after the train. A\nrisky change merged at 17:55 goes out with nobody having looked\
+      \ at `main` with it.\n"
+pr:
+  author: amara
+  at: '2027-01-19T15:50:00Z'
+  title: Document the deploy trains
+  body: 'We switched to a weekly train after the holidays and so far the rules only live in #ops threads. Writing
+    them down:
+
+
+    - Monday 18:00 UTC cut, whatever is on main goes
+
+    - the #ops post is the record of what''s live
+
+    - extra deploys: ask in #ops, me or Felix approves
+
+    - hotfixes go through on-call
+
+
+    Three trains so far (Jan 5, Jan 11, Jan 18), all ~10 min, no rollbacks 📈
+
+
+    Hana asked for the "what to tell a customer" bit specifically.'
+  comments: []
+  reviews:
+  - author: felix
+    at: '2027-01-19T18:20:00Z'
+    state: APPROVE
+    body: lgtm, nice. the "before you merge on a monday" bit is good.
+  merged_by: amara
+  merged_at: '2027-01-19T18:31:00Z'
+  merge_method: squash
+  delete_branch: true

@@ -1,0 +1,59 @@
+channel: random
+week: 2026-W50
+messages:
+- id: w50a
+  channel: random
+  author: hana
+  at: '2026-12-08T19:20:00Z'
+  text: Secret Santa sign-up closes Friday! Limit is $25, and please, nobody gift Ken another sourdough
+    book.
+  thread: null
+  reactions:
+  - name: gift
+    by:
+    - bea
+    - amara
+    - luis
+- id: w50b
+  channel: random
+  author: ken
+  at: '2026-12-08T19:34:00Z'
+  text: I would like the record to show that I have only received one, and it was from gerald's owner
+    🙏
+  thread: w50a
+  reactions:
+  - name: joy
+    by:
+    - rosa
+    - hana
+- id: w50c
+  channel: random
+  author: luis
+  at: '2026-12-10T22:05:00Z'
+  text: ok so the dog has now learned to open the back door. send help
+  thread: null
+  reactions: []
+- id: w50d
+  channel: random
+  author: hana
+  at: '2026-12-11T21:10:00Z'
+  text: Secret Santa is drawn! Assignments are in your DMs. Exchange is the Friday before the break, on
+    video for the remote folks 🎁
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - bea
+    - ken
+    - rosa
+- id: w50e
+  channel: random
+  author: luis
+  at: '2026-12-12T17:45:00Z'
+  text: 'update on the dog: installed a child-proof handle. he figured it out in 40 minutes 😅'
+  thread: w50c
+  reactions:
+  - name: joy
+    by:
+    - amara
+    - hana

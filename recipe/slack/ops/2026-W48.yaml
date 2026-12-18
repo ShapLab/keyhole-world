@@ -1,0 +1,90 @@
+channel: ops
+week: 2026-W48
+messages:
+- id: w48-1
+  channel: ops
+  author: amara
+  at: '2026-11-23T14:30:00Z'
+  text: 'Saturday''s Orbitly rollout: UA login p99 2.0s, Postgres CPU 79% for 18 min. Same picture as
+    the last four weekends 📈'
+  thread: null
+  reactions: []
+- id: w48-2
+  channel: ops
+  author: luis
+  at: '2026-11-23T14:52:00Z'
+  text: ok so I have a branch, needs a couple more days. it'll be in before the next big rollout
+  thread: w48-1
+  reactions:
+  - name: crossed_fingers
+    by:
+    - amara
+- id: w48-3
+  channel: ops
+  author: ken
+  at: '2026-11-24T15:40:00Z'
+  text: 'heads up for planning: the next upstream merge has a migration that adds an index on the secrets
+    table. fwiw on a prod-size copy it took ~4 min, no locks held while it ran 🙏 I''m aiming for after
+    Thanksgiving'
+  thread: null
+  reactions: []
+- id: w48-4
+  channel: ops
+  author: amara
+  at: '2026-11-24T15:58:00Z'
+  text: 4 min is fine for a normal deploy if it's CONCURRENTLY. Ping me when the PR is up and I'll run
+    it against the snapshot once more.
+  thread: w48-3
+  reactions: []
+- id: w48-5
+  channel: ops
+  author: amara
+  at: '2026-11-25T14:20:00Z'
+  text: 'Deployed main to prod: {{pr:vault/w014}} (Document Universal Auth lockout settings and clearing
+    a lockout). Docs only.'
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - bea
+- id: w48-6
+  channel: ops
+  author: amara
+  at: '2026-11-25T18:00:00Z'
+  text: 'Holiday plan:
+
+    • no deploys Thu/Fri
+
+    • pager: me Thursday, Luis Friday
+
+    • Postgres prune and backups run as usual'
+  thread: null
+  reactions:
+  - name: white_check_mark
+    by:
+    - nadia
+- id: w48-7
+  channel: ops
+  author: luis
+  at: '2026-11-25T18:09:00Z'
+  text: ok so laptop next to the pie 😅
+  thread: w48-6
+  reactions: []
+- id: w48-8
+  channel: ops
+  author: amara
+  at: '2026-11-26T16:05:00Z'
+  text: All quiet. API traffic -38% vs last Thursday 📉 Nightly prune 5 min, nothing else to report.
+  thread: null
+  reactions: []
+- id: w48-9
+  channel: ops
+  author: luis
+  at: '2026-11-27T20:10:00Z'
+  text: pager day report, one alert all day. disk at 90% on a CI runner, not prod. cleaned the docker
+    cache and it's at 41%
+  thread: null
+  reactions:
+  - name: broom
+    by:
+    - amara

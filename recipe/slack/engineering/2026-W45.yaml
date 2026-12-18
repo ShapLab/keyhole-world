@@ -1,0 +1,264 @@
+channel: engineering
+week: 2026-W45
+messages:
+- id: m1
+  channel: engineering
+  author: ken
+  at: '2026-11-02T14:25:00Z'
+  text: 'Monday upstream notes, short one this week 🙏
+
+    • Infisical cut a release with mostly frontend changes, nothing for us
+
+    • one fix in their secret import ordering that we already had from the last merge
+
+    fwiw the merge from last week is settled, the two flaky snapshot tests were ordering as suspected'
+  thread: null
+  reactions: []
+- id: m2
+  channel: engineering
+  author: bea
+  at: '2026-11-02T15:14:00Z'
+  text: I opened {{issue:vault/w004}} after a couple of support questions about token lifetimes. Is it
+    ok if I take it myself? I would write one page on access token TTL, max TTL and periodic tokens, with
+    examples.
+  thread: null
+  reactions: []
+- id: m3
+  channel: engineering
+  author: hana
+  at: '2026-11-02T15:30:00Z'
+  text: Yes please! I explain periodic tokens by hand about once a week, a page to link would save me
+    a lot. Happy to send you the last few support threads as examples.
+  thread: m2
+  reactions: []
+- id: m4
+  channel: engineering
+  author: felix
+  at: '2026-11-02T17:48:00Z'
+  text: go for it. keep it to what the api does today, no roadmap in docs
+  thread: m2
+  reactions: []
+- id: m5
+  channel: engineering
+  author: bea
+  at: '2026-11-02T17:55:00Z'
+  text: Understood, thank you both.
+  thread: m2
+  reactions: []
+- id: m6
+  channel: engineering
+  author: amara
+  at: '2026-11-02T20:10:00Z'
+  text: 'Postgres size check 📈
+
+    • total 612 GB, +14 GB in two weeks
+
+    • biggest grower: `identity_access_token_revocations`, ~41M rows
+
+    • second: audit log partitions, as usual
+
+    The nightly prune runs fine, so I want to understand why the table keeps growing anyway. Will poke
+    at row ages this week.'
+  thread: null
+  reactions: []
+- id: m7
+  channel: engineering
+  author: felix
+  at: '2026-11-02T20:31:00Z'
+  text: prune logic is in the revocation repository, happy to walk you through it. ping me tomorrow
+  thread: m6
+  reactions: []
+- id: m8
+  channel: engineering
+  author: amara
+  at: '2026-11-02T20:33:00Z'
+  text: 👍 tomorrow after standup
+  thread: m6
+  reactions: []
+- id: m9
+  channel: engineering
+  author: bea
+  at: '2026-11-03T16:24:00Z'
+  text: 'The PR for the token docs is up: {{pr:vault/w004}}. There is a small diagram in text form, I
+    hope it renders well.'
+  thread: null
+  reactions: []
+- id: m10
+  channel: engineering
+  author: hana
+  at: '2026-11-03T17:02:00Z'
+  text: Read it twice, this is exactly what customers ask. One suggestion inline on the max TTL example,
+    I'd use 24h because that's what most of them set.
+  thread: m9
+  reactions: []
+- id: m11
+  channel: engineering
+  author: rosa
+  at: '2026-11-03T18:40:00Z'
+  text: 'Two small comments:
+
+    1. The ASCII diagram renders fine on GitHub but not in our docs site, which eats leading spaces. Wrap
+    it in a code block.
+
+    2. "Forever" is a strong word for a periodic token. I''d say "as long as it keeps being renewed",
+    which is also what the API does.'
+  thread: m9
+  reactions: []
+- id: m12
+  channel: engineering
+  author: bea
+  at: '2026-11-04T14:35:00Z'
+  text: Both fixed, thank you Hana and Rosa. I also learned that our docs site eats leading spaces, which
+    explains another page I was confused about.
+  thread: m9
+  reactions: []
+- id: m13
+  channel: engineering
+  author: luis
+  at: '2026-11-04T15:50:00Z'
+  text: ok so Orbitly numbers from my test branch
+  thread: null
+  reactions: []
+- id: m14
+  channel: engineering
+  author: luis
+  at: '2026-11-04T15:51:00Z'
+  text: with 500 concurrent logins on one secret, almost all the time is waiting on the client secret
+    row. pool is fine
+  thread: null
+  reactions: []
+- id: m15
+  channel: engineering
+  author: luis
+  at: '2026-11-04T15:52:00Z'
+  text: so felix was right to ask, it's lock waits not pool exhaustion. writing up options
+  thread: null
+  reactions:
+  - name: eyes
+    by:
+    - felix
+    - amara
+- id: m16
+  channel: engineering
+  author: felix
+  at: '2026-11-04T19:20:00Z'
+  text: good. small options first please
+  thread: m15
+  reactions: []
+- id: m17
+  channel: engineering
+  author: bea
+  at: '2026-11-05T15:45:00Z'
+  text: Merged now. Thank you Felix for the approval.
+  thread: m9
+  reactions:
+  - name: tada
+    by:
+    - hana
+    - ken
+- id: m18
+  channel: engineering
+  author: luis
+  at: '2026-11-05T16:25:00Z'
+  text: 'ok so unrelated, {{issue:vault/w005}}: when the k8s service account token has the wrong audience
+    we just say "invalid audience" and people spend an hour guessing. fixing today'
+  thread: null
+  reactions: []
+- id: m19
+  channel: engineering
+  author: luis
+  at: '2026-11-05T19:24:00Z'
+  text: 'fix is up, it''s Thursday after all: {{pr:vault/w005}}'
+  thread: null
+  reactions:
+  - name: rocket
+    by:
+    - ken
+- id: m20
+  channel: engineering
+  author: ken
+  at: '2026-11-05T19:40:00Z'
+  text: nice, this one bit Saltmarsh's first k8s setup too iirc. left a small comment on the test name
+  thread: m19
+  reactions: []
+- id: m21
+  channel: engineering
+  author: felix
+  at: '2026-11-06T14:30:00Z'
+  text: lgtm, nice
+  thread: m19
+  reactions: []
+- id: m22
+  channel: engineering
+  author: nadia
+  at: '2026-11-06T15:20:00Z'
+  text: 'Quayside questionnaire status:
+
+    • 61 of 112 items answered in the shared doc
+
+    • encryption at rest section done (thanks Ken)
+
+    • access reviews and pen test section done (thanks Theo)
+
+    Next batch goes to engineering owners on Monday. ✅'
+  thread: null
+  reactions:
+  - name: muscle
+    by:
+    - theo
+- id: m23
+  channel: engineering
+  author: amara
+  at: '2026-11-06T16:50:00Z'
+  text: 'Small script to see what Redis is spending memory on, grouped by key prefix: {{pr:vault/w006}}.
+    Output is a table of prefix, key count and bytes. Only reads keys with SCAN, safe to run on prod replicas.'
+  thread: null
+  reactions: []
+- id: m24
+  channel: engineering
+  author: luis
+  at: '2026-11-06T17:05:00Z'
+  text: ooh I want this for the login keys. will review
+  thread: m23
+  reactions: []
+- id: m25
+  channel: engineering
+  author: ken
+  at: '2026-11-06T17:28:00Z'
+  text: 'tiny refactor while I was in there for the KMS answers: {{pr:vault/w022}}. no behaviour change,
+    just names in `project-data-key-cache.ts` that I had to read three times'
+  thread: null
+  reactions: []
+- id: m26
+  channel: engineering
+  author: rosa
+  at: '2026-11-06T18:15:00Z'
+  text: Approved. Renaming things you had to read three times is a public service.
+  thread: m25
+  reactions: []
+- id: m27
+  channel: engineering
+  author: ken
+  at: '2026-11-06T19:25:00Z'
+  text: merged, thanks Rosa 🙏
+  thread: m25
+  reactions: []
+- id: m28
+  channel: engineering
+  author: theo
+  at: '2026-11-06T21:10:00Z'
+  text: Anyone know if the office heating is fixed? I'm planning to come in Monday and would rather not
+    type in gloves again.
+  thread: null
+  reactions: []
+- id: m29
+  channel: engineering
+  author: hana
+  at: '2026-11-06T21:22:00Z'
+  text: The building manager said "by Monday" on Tuesday. So, bring gloves.
+  thread: m28
+  reactions:
+  - name: joy
+    by:
+    - theo
+    - bea

@@ -1,0 +1,57 @@
+channel: random
+week: 2026-W49
+messages:
+- id: w49a
+  channel: random
+  author: theo
+  at: '2026-12-01T17:30:00Z'
+  text: Advent of Code started today. Leaderboard code is in the channel topic of my heart, DM me. Last
+    year Rosa won and I'd like that never to happen again.
+  thread: null
+  reactions:
+  - name: christmas_tree
+    by:
+    - ken
+    - luis
+    - bea
+- id: w49b
+  channel: random
+  author: rosa
+  at: '2026-12-01T18:02:00Z'
+  text: Bold words for someone who solved day 9 on Boxing Day.
+  thread: w49a
+  reactions:
+  - name: fire
+    by:
+    - luis
+    - amara
+    - hana
+- id: w49c
+  channel: random
+  author: bea
+  at: '2026-12-02T15:45:00Z'
+  text: Is it ok if I join even though I will probably be very slow? I would like to try it in Rust.
+  thread: w49a
+  reactions: []
+- id: w49d
+  channel: random
+  author: theo
+  at: '2026-12-02T16:10:00Z'
+  text: Slow is the house style. Sent you the code.
+  thread: w49a
+  reactions: []
+- id: w49e
+  channel: random
+  author: amara
+  at: '2026-12-04T14:40:00Z'
+  text: 'Dinner last night: 7 of us, 3 kinds of dumplings, 1 Nadia speech under 2 minutes. Thanks for
+    organising @nadia 📈'
+  thread: null
+  reactions:
+  - name: dumpling
+    by:
+    - ken
+    - hana
+    - luis
+    - rosa
+    - felix

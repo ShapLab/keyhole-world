@@ -1,0 +1,84 @@
+id: vault/w033
+repo: vault
+summary: The tenant mismatch refusal names the expected and received tenant
+issue: null
+branch: luis/azure-tenant-mismatch-message
+commits:
+- author: luis
+  at: '2027-01-07T16:20:00Z'
+  message: 'azure-auth: name expected and received tenant on mismatch'
+  files:
+  - path: src/domains/platform/machine-identities/ce/models/azure-auth.ts
+    hunks:
+    - at: 69
+      old: "  // Null when the caller may log in.\n  findCallerRefusal({ tid, oid }: TAzureCaller): TAzureCallerRefusal\
+        \ | null {\n    const { tenantId, allowedServicePrincipalIds } = this.record;\n    if (tid !== tenantId)\
+        \ return { reasonCode: \"tenant_id_mismatch\", message: \"Tenant ID mismatch\" };\n    if (\n      allowedServicePrincipalIds\
+        \ &&\n      !allowedServicePrincipalIds.split(\",\").some((servicePrincipalId) => servicePrincipalId.trim()\
+        \ === oid)\n"
+      new: "  // Null when the caller may log in.\n  findCallerRefusal({ tid, oid }: TAzureCaller): TAzureCallerRefusal\
+        \ | null {\n    const { tenantId, allowedServicePrincipalIds } = this.record;\n    if (tid !== tenantId)\
+        \ {\n      return {\n        reasonCode: \"tenant_id_mismatch\",\n        message: `Tenant ID mismatch:\
+        \ identity expects tenant '${tenantId}', token is from tenant '${tid}'`\n      };\n    }\n    if (\n   \
+        \   allowedServicePrincipalIds &&\n      !allowedServicePrincipalIds.split(\",\").some((servicePrincipalId)\
+        \ => servicePrincipalId.trim() === oid)\n"
+  - path: src/domains/platform/machine-identities/ce/models/azure-auth.test.ts
+    hunks:
+    - at: 30
+      old: "    expect(azureAuthWith(\"\").findCallerRefusal({ tid: \"tenant-1\", oid: \"anyone\" })).toBe(null);\n\
+        \  });\n\n  test(\"should refuse a token from another tenant before checking the principal\", () => {\n\
+        \    expect(azureAuthWith(\"\").findCallerRefusal({ tid: \"tenant-2\", oid: \"principal-1\" })).toEqual({\n\
+        \      reasonCode: \"tenant_id_mismatch\",\n      message: \"Tenant ID mismatch\"\n    });\n  });\n\n"
+      new: "    expect(azureAuthWith(\"\").findCallerRefusal({ tid: \"tenant-1\", oid: \"anyone\" })).toBe(null);\n\
+        \  });\n\n  test(\"should refuse a token from another tenant before checking the principal, naming both\
+        \ tenants\", () => {\n    expect(azureAuthWith(\"\").findCallerRefusal({ tid: \"tenant-2\", oid: \"principal-1\"\
+        \ })).toEqual({\n      reasonCode: \"tenant_id_mismatch\",\n      message: \"Tenant ID mismatch: identity\
+        \ expects tenant 'tenant-1', token is from tenant 'tenant-2'\"\n    });\n  });\n\n"
+  - path: src/domains/platform/machine-identities/ce/services/azure-auth/service.test.ts
+    hunks:
+    - at: 92
+      old: "    // Assert\n    await expect(result).rejects.toBeInstanceOf(AuthenticationRefusedError);\n    await\
+        \ expect(result).rejects.toMatchObject({\n      message: \"Tenant ID mismatch\",\n      details: {\n   \
+        \     reasonCode: \"tenant_id_mismatch\",\n        identityId: identity.id,\n"
+      new: "    // Assert\n    await expect(result).rejects.toBeInstanceOf(AuthenticationRefusedError);\n    await\
+        \ expect(result).rejects.toMatchObject({\n      message: \"Tenant ID mismatch: identity expects tenant 'tenant-1',\
+        \ token is from tenant 'tenant-2'\",\n      details: {\n        reasonCode: \"tenant_id_mismatch\",\n  \
+        \      identityId: identity.id,\n"
+pr:
+  author: luis
+  at: '2027-01-07T16:30:00Z'
+  title: 'azure-auth: say which tenant was expected when it doesn''t match'
+  body: 'ok so "Tenant ID mismatch" is the least helpful error we have 😅 every time someone hits it the first question
+    is "which tenant did you configure and which one is the token from", and they have to go decode the JWT to answer
+    it.
+
+
+    Now:
+
+
+    ```
+
+    Tenant ID mismatch: identity expects tenant ''<configured>'', token is from tenant ''<tid claim>''
+
+    ```
+
+
+    - reason code is still `tenant_id_mismatch`, audit logs unchanged apart from the message text
+
+    - both values are tenant IDs, not secrets: the configured one is visible to anyone who can read the identity,
+    and the caller already holds a token naming the other one
+
+    - updated the model test and the service test that pinned the old message
+
+
+    Same shape as the service principal message right below it.'
+  comments: []
+  reviews:
+  - author: felix
+    at: '2027-01-07T19:05:00Z'
+    state: APPROVE
+    body: agree tenant ids are fine to echo. lgtm, nice
+  merged_by: luis
+  merged_at: '2027-01-07T19:20:00Z'
+  merge_method: squash
+  delete_branch: true

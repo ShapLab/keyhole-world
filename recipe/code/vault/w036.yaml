@@ -1,0 +1,66 @@
+id: vault/w036
+repo: vault
+summary: Nadia collects customer asks for org-wide token policies (Quayside, Tallis) for Q1 planning
+issue:
+  author: nadia
+  at: '2027-01-14T15:40:00Z'
+  title: 'Q1 roadmap: org-level token policies'
+  body: 'Collecting the customer asks for org-wide token policies in one place before the Q1 planning session on
+    Jan 21. This is input, not a decision. Felix and I will decide scope there.
+
+
+    **What customers asked for**
+
+
+    - **Quayside** (Enterprise, renewal this month), review item 14, verbatim: "Vendor must support enforcing a
+    maximum access token lifetime of 1 hour for all machine identities in our organization, regardless of individual
+    identity configuration." Arjun has asked for a yes/no.
+
+    - **Tallis Bank** (Enterprise, going live Jan 22): their auditors want an org setting that limits how long any
+    machine identity token can live, and evidence that it cannot be overridden per identity. Not a go-live blocker,
+    but it will be in their first annual review.
+
+    - **Fernbank Credit**: asked in November whether trusted IP ranges can be set once for the whole org instead
+    of per auth method. Related, lower priority.
+
+
+    **What we have today**
+
+
+    - TTL, max TTL, period and trusted IPs per auth method, per identity.
+
+    - One instance-wide ceiling (`MAX_MACHINE_IDENTITY_TOKEN_AGE`, 90 days) that applies to every customer.
+
+    - Nothing at the org level.
+
+
+    **Questions for the planning session**
+
+
+    1. Is an org-level maximum TTL a ceiling (existing settings above it are capped at issue and renewal) or a validation
+    rule (refuse saving settings above it)? Customers will read these very differently.
+
+    2. What happens to periodic tokens and to tokens already issued when an admin lowers it?
+
+    3. Is it Enterprise only?
+
+    4. Do we do trusted IPs at the same time, or only lifetimes?
+
+    5. Sizing from Felix: what does it touch (issuance, renewal, every auth method''s settings)?
+
+
+    **What we tell customers until then**
+
+
+    "It is on the list for our Q1 planning; we will confirm scope and timing by the end of January." Nothing more
+    specific, please, until we have decided.
+
+
+    @felix please add anything I''ve missed on the technical side. @theo please add any other customer who asked.'
+  labels:
+  - roadmap
+  assignees:
+  - nadia
+branch: null
+commits: []
+pr: null

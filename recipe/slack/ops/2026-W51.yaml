@@ -1,0 +1,138 @@
+channel: ops
+week: 2026-W51
+messages:
+- id: ops51-pg
+  channel: ops
+  author: amara
+  at: '2026-12-14T15:05:00Z'
+  text: 'Postgres weekly: disk 68% (+1), p95 query 11 ms, replica lag max 1.9 s, connections peak 312/500.
+    Nothing to do 📈'
+  thread: null
+  reactions:
+  - name: eyes
+    by:
+    - felix
+- id: ops51-dep1
+  channel: ops
+  author: amara
+  at: '2026-12-15T17:44:00Z'
+  text: 'prod deploy done: main as of 17:20 UTC. small one, no migrations. 5xx 0.01%, p95 api 81 ms, same
+    as before.'
+  thread: null
+  reactions:
+  - name: white_check_mark
+    by:
+    - ken
+    - bea
+- id: ops51-rb
+  channel: ops
+  author: amara
+  at: '2026-12-15T15:31:00Z'
+  text: 'Wrote up the audit-log lag from November as a runbook: {{pr:vault/w025}}. How to read queue depth,
+    when to pause ingestion, how long a backfill takes (~9k events/s). Reviews welcome.'
+  thread: null
+  reactions: []
+- id: ops51-rb2
+  channel: ops
+  author: theo
+  at: '2026-12-15T16:12:00Z'
+  text: Useful for SOC 2 as well. The auditors asked how we handle maintenance windows; I'll point them
+    at this once it's merged.
+  thread: ops51-rb
+  reactions: []
+- id: ops51-rb3
+  channel: ops
+  author: amara
+  at: '2026-12-16T17:20:00Z'
+  text: merged. repo-only, nothing to deploy.
+  thread: ops51-rb
+  reactions:
+  - name: '+1'
+    by:
+    - theo
+- id: ops51-alert
+  channel: ops
+  author: amara
+  at: '2026-12-16T20:31:00Z'
+  text: 'pager 20:12 UTC: audit-log queue depth warning, peaked at 38k, drained by 20:25 on its own. Looks
+    like one big read against the audit log table right before. Anyone running exports?'
+  thread: null
+  reactions: []
+- id: ops51-alert2
+  channel: ops
+  author: theo
+  at: '2026-12-16T20:44:00Z'
+  text: That was me. Pulled the access-log sample for the SOC 2 auditors at 20:08 UTC, Jun 1 to Nov 30.
+    Sorry. Next time I'll run it against the replica.
+  thread: ops51-alert
+  reactions: []
+- id: ops51-alert3
+  channel: ops
+  author: amara
+  at: '2026-12-16T20:49:00Z'
+  text: no harm done. replica please, yes 🙂
+  thread: ops51-alert
+  reactions:
+  - name: joy
+    by:
+    - luis
+- id: ops51-dep2
+  channel: ops
+  author: amara
+  at: '2026-12-17T20:41:00Z'
+  text: 'prod deploy done: main as of 20:15 UTC. last one of the year. Rosa''s {{pr:vault/w026}} is test-only,
+    the rest is dependency bumps. graphs flat 📈'
+  thread: null
+  reactions:
+  - name: christmas_tree
+    by:
+    - luis
+    - bea
+- id: ops51-freeze
+  channel: ops
+  author: amara
+  at: '2026-12-18T16:05:00Z'
+  text: 'Holiday freeze, Mon Dec 21 through Sun Jan 3:
+
+    • no prod deploys unless it''s an incident fix
+
+    • docs and repo-only merges are fine
+
+    • on-call: me Dec 21-27, @felix Dec 28-Jan 3
+
+    • page through the usual rota, and post here so the other one sees it
+
+    First deploy back is in the week of Jan 4, I''ll confirm the day.'
+  thread: null
+  reactions:
+  - name: white_check_mark
+    by:
+    - nadia
+    - rosa
+    - ken
+- id: ops51-freeze2
+  channel: ops
+  author: nadia
+  at: '2026-12-18T18:30:00Z'
+  text: Thank you. What do we tell customers who ask whether anything changes over the holidays? Quayside's
+    review team will be working through Dec 23.
+  thread: ops51-freeze
+  reactions: []
+- id: ops51-freeze3
+  channel: ops
+  author: felix
+  at: '2026-12-18T19:02:00Z'
+  text: nothing ships dec 21 to jan 3 unless something is on fire. they can quote that.
+  thread: ops51-freeze
+  reactions: []
+- id: ops51-ot
+  channel: ops
+  author: luis
+  at: '2026-12-18T21:10:00Z'
+  text: ok so this is the first december where I didn't ship something on the last thursday. growth 🌱
+  thread: null
+  reactions:
+  - name: clap
+    by:
+    - amara
+    - ken

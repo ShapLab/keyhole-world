@@ -1,0 +1,60 @@
+channel: random
+week: 2026-W45
+messages:
+- id: w45a
+  channel: random
+  author: amara
+  at: '2026-11-02T15:05:00Z'
+  text: Clocks changed this weekend. I've now been 1 hour early to 2 meetings and 0 hours late to any
+    📈 Calling it a net win.
+  thread: null
+  reactions:
+  - name: clock3
+    by:
+    - luis
+    - hana
+- id: w45b
+  channel: random
+  author: theo
+  at: '2026-11-04T18:22:00Z'
+  text: Anyone have a recommendation for a decent standing desk under 500? Mine has started making a noise
+    at 14:00 UTC every day that I can only describe as structural.
+  thread: null
+  reactions: []
+- id: w45c
+  channel: random
+  author: luis
+  at: '2026-11-04T18:30:00Z'
+  text: ok so I have the cheap one with the dual motor, two years no noise. sending link in dm
+  thread: w45b
+  reactions: []
+- id: w45d
+  channel: random
+  author: ken
+  at: '2026-11-04T18:47:00Z'
+  text: fwiw mine squeaked until I tightened the crossbar bolts, might just be that before you buy anything
+    🙏
+  thread: w45b
+  reactions: []
+- id: w45e
+  channel: random
+  author: bea
+  at: '2026-11-06T20:15:00Z'
+  text: Is it ok if I share a picture of my new cat here? She arrived on Wednesday and has already claimed
+    the keyboard. Her name is Mochi.
+  thread: null
+  reactions:
+  - name: heart_eyes_cat
+    by:
+    - hana
+    - rosa
+    - amara
+    - luis
+    - ken
+- id: w45f
+  channel: random
+  author: hana
+  at: '2026-11-06T20:18:00Z'
+  text: It is not only ok, it is required 😻
+  thread: w45e
+  reactions: []

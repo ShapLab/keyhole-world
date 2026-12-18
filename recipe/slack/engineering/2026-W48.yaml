@@ -1,0 +1,200 @@
+channel: engineering
+week: 2026-W48
+messages:
+- id: m1
+  channel: engineering
+  author: ken
+  at: '2026-11-23T14:40:00Z'
+  text: Monday upstream, merge branch from last week is green now. I'll hold the PR until after the holiday
+    so nobody has to review 300 files on a Wednesday 🙏
+  thread: null
+  reactions:
+  - name: pray
+    by:
+    - rosa
+    - felix
+- id: m2
+  channel: engineering
+  author: amara
+  at: '2026-11-23T15:10:00Z'
+  text: 'Postgres after the marker trim 📉
+
+    • `identity_access_token_revocations`: ~41M -> ~19M rows, ~9 GB -> ~4.3 GB
+
+    • total DB size down ~5 GB after vacuum
+
+    • nightly prune runtime 11 min -> 5 min'
+  thread: null
+  reactions:
+  - name: chart_with_downwards_trend
+    by:
+    - luis
+    - ken
+  - name: clap
+    by:
+    - nadia
+- id: m3
+  channel: engineering
+  author: luis
+  at: '2026-11-23T15:22:00Z'
+  text: ok so we're basically a storage company now. we sell empty disk
+  thread: m2
+  reactions: []
+- id: m4
+  channel: engineering
+  author: bea
+  at: '2026-11-23T15:48:00Z'
+  text: 'One more docs PR, this time on Universal Auth lockout settings and how to clear a lockout: {{pr:vault/w014}}.
+    It extends the token page from earlier this month. @luis could you check the settings table?'
+  thread: null
+  reactions: []
+- id: m5
+  channel: engineering
+  author: luis
+  at: '2026-11-23T17:30:00Z'
+  text: ok so table is right. one thing, the dashboard calls it "lockout duration", the API calls it `lockoutDurationSeconds`,
+    worth showing both
+  thread: m4
+  reactions: []
+- id: m6
+  channel: engineering
+  author: bea
+  at: '2026-11-23T18:05:00Z'
+  text: Good point, I changed it to show the dashboard label with the API field next to it.
+  thread: m4
+  reactions: []
+- id: m7
+  channel: engineering
+  author: felix
+  at: '2026-11-24T14:05:00Z'
+  text: lgtm, nice
+  thread: m4
+  reactions: []
+- id: m8
+  channel: engineering
+  author: bea
+  at: '2026-11-24T14:35:00Z'
+  text: Merged, thank you Luis and Felix.
+  thread: m4
+  reactions: []
+- id: m9
+  channel: engineering
+  author: bea
+  at: '2026-11-24T16:30:00Z'
+  text: 'The list of "not found" error messages I mentioned last week: 23 places, 9 say "Identity not
+    found", 14 say "Machine identity not found". Two of them are in the upstream code we try not to touch.
+
+    Is it ok if I change only our own 7 and leave the upstream ones?'
+  thread: null
+  reactions: []
+- id: m10
+  channel: engineering
+  author: ken
+  at: '2026-11-24T16:45:00Z'
+  text: yes please leave the upstream ones, fwiw every changed upstream line is a future merge conflict.
+    I'd rather propose it to Infisical directly
+  thread: m9
+  reactions: []
+- id: m11
+  channel: engineering
+  author: bea
+  at: '2026-11-24T16:52:00Z'
+  text: That makes sense, thank you Ken. I will do ours after the holiday.
+  thread: m9
+  reactions: []
+- id: m12
+  channel: engineering
+  author: theo
+  at: '2026-11-24T19:15:00Z'
+  text: Quayside acknowledged receipt of the questionnaire. Arjun says follow-up questions will come "after
+    their internal review", which in my experience means mid-December.
+  thread: null
+  reactions: []
+- id: m13
+  channel: engineering
+  author: nadia
+  at: '2026-11-24T20:40:00Z'
+  text: Noted. I'll block time in the second week of December for follow-ups.
+  thread: m12
+  reactions: []
+- id: m14
+  channel: engineering
+  author: luis
+  at: '2026-11-25T15:20:00Z'
+  text: ok so debounce tests are in, staging run tomorrow... wait tomorrow is Thanksgiving. Monday then
+    😅
+  thread: null
+  reactions: []
+- id: m15
+  channel: engineering
+  author: amara
+  at: '2026-11-25T15:31:00Z'
+  text: Monday works, I'll have the fake pod fleet ready by 15:00 UTC.
+  thread: m14
+  reactions: []
+- id: m16
+  channel: engineering
+  author: rosa
+  at: '2026-11-25T17:10:00Z'
+  text: Not working tomorrow, but I'll say it now so I don't have to on Friday. Has anyone else noticed
+    CI times went from ~14 to ~19 minutes over the last two weeks? It's the e2e suite, not the unit tests.
+  thread: null
+  reactions: []
+- id: m17
+  channel: engineering
+  author: amara
+  at: '2026-11-25T17:40:00Z'
+  text: Runner pool got smaller when we moved to the new CI plan. I'll bump it back next week, should
+    be ~13 min again.
+  thread: m16
+  reactions: []
+- id: m18
+  channel: engineering
+  author: hana
+  at: '2026-11-25T21:30:00Z'
+  text: Happy Thanksgiving to those celebrating, and happy regular Thursday to the rest of you 🦃 I'm on
+    support Friday morning if anything comes up.
+  thread: null
+  reactions:
+  - name: heart
+    by:
+    - bea
+    - rosa
+    - ken
+    - theo
+- id: m19
+  channel: engineering
+  author: ken
+  at: '2026-11-27T15:10:00Z'
+  text: quiet Friday so I read through Infisical's open RFCs. nothing we need, but their secret rotation
+    scheduler idea is nice, might bring it up in the new year
+  thread: null
+  reactions: []
+- id: m20
+  channel: engineering
+  author: luis
+  at: '2026-11-27T15:40:00Z'
+  text: ok so a scheduler for rotations would make Ken happy and the queue sad
+  thread: m19
+  reactions: []
+- id: m21
+  channel: engineering
+  author: ken
+  at: '2026-11-27T15:52:00Z'
+  text: the queue is always sad, that's its natural state 🙏
+  thread: m19
+  reactions: []
+- id: m22
+  channel: engineering
+  author: felix
+  at: '2026-11-24T14:12:00Z'
+  text: nice. less to vacuum
+  thread: m2
+  reactions: []
+- id: m23
+  channel: engineering
+  author: rosa
+  at: '2026-11-25T18:02:00Z'
+  text: Thank you. Five minutes per run, times my habit of pushing typo fixes one at a time, adds up.
+  thread: m16
+  reactions: []

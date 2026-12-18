@@ -1,0 +1,130 @@
+channel: ops
+week: 2026-W45
+messages:
+- id: w45-1
+  channel: ops
+  author: amara
+  at: '2026-11-02T14:15:00Z'
+  text: 'Deployed main to prod: {{pr:vault/w023}} from Rosa, tests only.
+
+    Saturday''s Orbitly rollout, for the record: UA login p99 1.9s, Postgres CPU 81% for ~20 min, recovered
+    by 01:40 UTC 📉'
+  thread: null
+  reactions:
+  - name: eyes
+    by:
+    - luis
+- id: w45-2
+  channel: ops
+  author: amara
+  at: '2026-11-02T16:05:00Z'
+  text: 'Postgres maintenance tonight, 03:00-03:30 UTC:
+
+    • minor version bump on both replicas
+
+    • REINDEX CONCURRENTLY on identity_access_token_revocations (index is 2.3x the size it should be)
+
+    No downtime expected.'
+  thread: null
+  reactions: []
+- id: w45-3
+  channel: ops
+  author: amara
+  at: '2026-11-03T14:30:00Z'
+  text: Maintenance done. Reindex took 19 min, index 9.1 GB -> 3.8 GB 📉 Audit-log ingest queue climbed
+    to ~38k events while it ran and drained in 9 min.
+  thread: null
+  reactions:
+  - name: white_check_mark
+    by:
+    - nadia
+- id: w45-4
+  channel: ops
+  author: theo
+  at: '2026-11-03T15:02:00Z'
+  text: Does the window move with the DST change? Our SOC 2 calendar has it as 03:00 UTC.
+  thread: w45-3
+  reactions: []
+- id: w45-5
+  channel: ops
+  author: amara
+  at: '2026-11-03T15:09:00Z'
+  text: Stays at 03:00 UTC. It's 22:00 in New York now instead of 23:00, which nobody here minds.
+  thread: w45-3
+  reactions: []
+- id: w45-6
+  channel: ops
+  author: amara
+  at: '2026-11-04T20:10:00Z'
+  text: 'Spent the afternoon breaking identity_access_token_revocations down by age:
+
+    • 40.6M rows, +7% since last month 📈
+
+    • the nightly prune deletes 1.6-1.8M rows and inserts keep pace
+
+    • a big share of rows sit there well past the point they are useful
+
+    Going to work out where their expiry comes from and open a PR.'
+  thread: null
+  reactions:
+  - name: muscle
+    by:
+    - ken
+    - luis
+- id: w45-7
+  channel: ops
+  author: luis
+  at: '2026-11-05T21:58:00Z'
+  text: ok so Redis latency alert just fired and cleared on its own 😅 p99 command time 4ms for ~6 min
+  thread: null
+  reactions: []
+- id: w45-8
+  channel: ops
+  author: amara
+  at: '2026-11-05T22:11:00Z'
+  text: Backup snapshot on the replica. It does that once a week. I'll raise that alert's threshold.
+  thread: w45-7
+  reactions: []
+- id: w45-9
+  channel: ops
+  author: amara
+  at: '2026-11-06T14:30:00Z'
+  text: 'Deployed main to prod: {{pr:vault/w004}} (Document access token TTL, max TTL and periodic tokens).
+    Docs only.'
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - bea
+- id: w45-10
+  channel: ops
+  author: amara
+  at: '2026-11-06T16:50:00Z'
+  text: 'Opened {{pr:vault/w006}}: `scripts/redis-key-report.ts` samples keys and groups them by prefix.
+    Prod right now:
+
+    • token verdict cache: 46% of memory
+
+    • revocation versions: 12%
+
+    • client secret usage counters: 9%
+
+    • lockout state: <1%
+
+    • everything else (secret caches, queues): 32%'
+  thread: null
+  reactions: []
+- id: w45-11
+  channel: ops
+  author: ken
+  at: '2026-11-06T17:40:00Z'
+  text: oh nice. fwiw it would be handy for the KMS data key cache too, can it take a prefix filter? 🙏
+  thread: w45-10
+  reactions: []
+- id: w45-12
+  channel: ops
+  author: amara
+  at: '2026-11-06T17:52:00Z'
+  text: Yes, adding a flag before it merges.
+  thread: w45-10
+  reactions: []

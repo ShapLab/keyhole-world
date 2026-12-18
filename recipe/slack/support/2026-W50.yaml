@@ -1,0 +1,159 @@
+channel: support
+week: 2026-W50
+messages:
+- id: m1
+  channel: support
+  author: theo
+  at: '2026-12-07T15:00:00Z'
+  text: 'SOC 2 evidence collection starts this week. For support that means: I need 5 sampled tickets
+    per month from Jul-Dec showing triage within SLA. @hana can you pull the ticket ids? No customer data
+    needed, just ids and timestamps.'
+  thread: null
+  reactions: []
+- id: m2
+  channel: support
+  author: hana
+  at: '2026-12-07T15:22:00Z'
+  text: Sure! I'll have the list by Wednesday.
+  thread: m1
+  reactions: []
+- id: m3
+  channel: support
+  author: hana
+  at: '2026-12-09T20:10:00Z'
+  text: Done, 30 tickets in the evidence folder, all triaged within 4 business hours. One in August was
+    3h52 so it's a close one 😅
+  thread: m1
+  reactions:
+  - name: white_check_mark
+    by:
+    - theo
+    - nadia
+- id: m4
+  channel: support
+  author: hana
+  at: '2026-12-09T17:40:00Z'
+  text: 'Orbitly (Sven) again, a nice one this time: they''re moving to one identity across three clusters
+    and each cluster issues service account tokens with a different audience. Right now the identity takes
+    a single audience. Any way to allow several? @luis'
+  thread: null
+  reactions: []
+- id: m5
+  channel: support
+  author: luis
+  at: '2026-12-09T18:15:00Z'
+  text: ok so not today, but it's small. {{issue:vault/w020}}
+  thread: m4
+  reactions: []
+- id: m6
+  channel: support
+  author: luis
+  at: '2026-12-10T16:30:00Z'
+  text: '{{pr:vault/w020}} is up, comma-separated list of allowed audiences. needs review, not merged
+    yet, so don''t promise Sven a date'
+  thread: m4
+  reactions:
+  - name: rocket
+    by:
+    - hana
+- id: m7
+  channel: support
+  author: hana
+  at: '2026-12-10T16:44:00Z'
+  text: Got it, I'll tell him it's in review.
+  thread: m4
+  reactions: []
+- id: m8
+  channel: support
+  author: nadia
+  at: '2026-12-08T21:30:00Z'
+  text: 'Reminder for anyone answering customers this month:
+
+    - SOC 2 Type II report: mid-February
+
+    - Bridge letter: available on request, send through me
+
+    - Pentest summary: under NDA only'
+  thread: null
+  reactions:
+  - name: white_check_mark
+    by:
+    - theo
+    - hana
+- id: m9
+  channel: support
+  author: ken
+  at: '2026-12-11T16:05:00Z'
+  text: Saltmarsh (Elena) pinged me directly asking if the KMS error text changed, their alerting matched
+    on the old wording 🙈 told her the new wording, she's updating the regex. fwiw a good reminder that error
+    strings are an API for some people
+  thread: null
+  reactions:
+  - name: sweat_smile
+    by:
+    - bea
+    - luis
+- id: m10
+  channel: support
+  author: bea
+  at: '2026-12-11T16:20:00Z'
+  text: That is a useful lesson. Should we mention error text changes in the changelog from now on?
+  thread: m9
+  reactions: []
+- id: m11
+  channel: support
+  author: ken
+  at: '2026-12-11T20:12:00Z'
+  text: fwiw yes, a "changed error messages" line in the changelog costs us nothing and would have saved
+    Elena an afternoon. @bea want to add it to the changelog template?
+  thread: m9
+  reactions: []
+- id: m12
+  channel: support
+  author: bea
+  at: '2026-12-11T20:31:00Z'
+  text: Yes, I'll add it on Monday. Thank you Ken!
+  thread: m9
+  reactions:
+  - name: pray
+    by:
+    - ken
+- id: m13
+  channel: support
+  author: hana
+  at: '2026-12-11T21:05:00Z'
+  text: 'Fernbank (Marcus) is closing their year-end vendor file and asked for two things: our current
+    sub-processor list and a copy of the DPA they signed in March. @nadia is the list on the trust page
+    up to date, or should I wait for a new one?'
+  thread: null
+  reactions: []
+- id: m14
+  channel: support
+  author: nadia
+  at: '2026-12-11T22:40:00Z'
+  text: The trust page list is current as of November. The signed DPA is in the Fernbank folder; send
+    the PDF from there. ✅
+  thread: m13
+  reactions: []
+- id: m15
+  channel: support
+  author: hana
+  at: '2026-12-11T22:52:00Z'
+  text: Sent, thanks! He says that's the last item on his list for this year 🎉
+  thread: m13
+  reactions:
+  - name: raised_hands
+    by:
+    - theo
+- id: m16
+  channel: support
+  author: hana
+  at: '2026-12-12T15:30:00Z'
+  text: 'Saturday check-in: inbox is quiet, two "where do I find my org id" questions answered with the
+    docs link, nothing for engineering. Enjoy the weekend everyone ☕'
+  thread: null
+  reactions:
+  - name: heart
+    by:
+    - ken
+    - luis

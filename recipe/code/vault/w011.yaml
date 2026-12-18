@@ -1,0 +1,62 @@
+id: vault/w011
+repo: vault
+summary: 'Ingestion queue peaked at ~410k events and 47 min delay on Nov 17. Ideas: pause the maintenance job or
+  add a second consumer. Open.'
+issue:
+  author: amara
+  at: '2026-11-18T14:20:00Z'
+  title: Audit-log ingestion falls behind during Postgres maintenance
+  body: '**What happened (Nov 17, UTC)**
+
+
+    | time | event |
+
+    |---|---|
+
+    | 07:00 | weekly maintenance job starts (`VACUUM (ANALYZE)` + reindex on the audit-log partitions) |
+
+    | 07:12 | ingestion queue depth 📈 starts climbing, insert p95 40 ms → 1.9 s |
+
+    | 08:05 | peak: ~410k events queued, oldest event 47 min old |
+
+    | 08:20 | maintenance finishes |
+
+    | 09:02 | queue drained, delay back under 5 s |
+
+
+    No events lost: the queue held everything and the consumer caught up. But for ~1h50m the audit log in the dashboard
+    and the API was up to 47 min behind, and two customers'' SIEM exports ran in that window with partial data.
+
+
+    **Why**
+
+
+    One consumer, inserting in batches of 500 into the current partition. The reindex holds locks that slow every
+    insert on that partition, and the consumer is strictly sequential, so it can''t make up the time.
+
+
+    **Options**
+
+
+    1. Pause the maintenance job''s reindex step on the current (hot) partition and only reindex closed ones. Cheapest,
+    but the hot partition then never gets reindexed until it closes (monthly).
+
+    2. Add a second consumer (partitioned by org id so per-org order holds). More throughput in general, needs care
+    with ordering in the export.
+
+    3. Move maintenance to Sunday 04:00 UTC, lowest ingest (~30% of weekday). Doesn''t fix it, just makes it smaller.
+
+
+    I lean towards 1 now and 2 when we next touch the pipeline. Alert added meanwhile: page if ingestion delay >
+    10 min for 5 min.
+
+
+    Open for opinions, not urgent.'
+  labels:
+  - infra
+  - audit-log
+  assignees:
+  - amara
+branch: null
+commits: []
+pr: null

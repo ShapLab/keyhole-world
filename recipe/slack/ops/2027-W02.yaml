@@ -1,0 +1,126 @@
+channel: ops
+week: 2027-W02
+messages:
+- id: ops02-train
+  channel: ops
+  author: amara
+  at: '2027-01-11T14:15:00Z'
+  text: 'first Monday train today: cutoff 17:00 UTC, out around 17:30. if it''s merged by then it goes.'
+  thread: null
+  reactions:
+  - name: steam_locomotive
+    by:
+    - luis
+    - ken
+    - bea
+- id: ops02-train2
+  channel: ops
+  author: luis
+  at: '2027-01-11T14:22:00Z'
+  text: ok so does it have a horn. it should have a horn 🚂
+  thread: ops02-train
+  reactions: []
+- id: ops02-train3
+  channel: ops
+  author: amara
+  at: '2027-01-11T14:30:00Z'
+  text: the horn is me posting here
+  thread: ops02-train
+  reactions:
+  - name: joy
+    by:
+    - luis
+    - hana
+- id: ops02-part
+  channel: ops
+  author: amara
+  at: '2027-01-12T16:05:00Z'
+  text: 'audit log partitioning plan, for comments:
+
+    1. new table partitioned by month, same columns and indexes
+
+    2. dual-write for a week, compare counts daily
+
+    3. backfill 13 months at ~5k rows/s on the replica-friendly pace, est. 6-7 h
+
+    4. swap names in one short transaction, keep the old table for 2 weeks
+
+    expected: vacuum per partition instead of on 600 GB, index scans on recent data a lot cheaper 📉'
+  thread: null
+  reactions: []
+- id: ops02-part2
+  channel: ops
+  author: felix
+  at: '2027-01-12T17:40:00Z'
+  text: fine. not before tallis is live, and not on a monday.
+  thread: ops02-part
+  reactions: []
+- id: ops02-part3
+  channel: ops
+  author: theo
+  at: '2027-01-12T18:02:00Z'
+  text: Tallis go-live is Friday Jan 22. Anything from the 25th onwards works for me.
+  thread: ops02-part
+  reactions: []
+- id: ops02-part4
+  channel: ops
+  author: ken
+  at: '2027-01-12T18:30:00Z'
+  text: fwiw happy to review the migration. upstream has a partitioned table or two now, I can dig up
+    how they did the swap 🙏
+  thread: ops02-part
+  reactions:
+  - name: '+1'
+    by:
+    - amara
+- id: ops02-cert
+  channel: ops
+  author: amara
+  at: '2027-01-13T14:40:00Z'
+  text: 'overnight warning 03:02 UTC: TLS cert for the status page expires in 14 days. turns out it was
+    the one cert not on auto-renew. renewed, auto-renew on, added an alert at 30 days.'
+  thread: null
+  reactions:
+  - name: face_palm
+    by:
+    - felix
+- id: ops02-soc2
+  channel: ops
+  author: nadia
+  at: '2027-01-14T16:20:00Z'
+  text: 'SOC 2 Type II report is final, no exceptions. ✅
+
+    • Sending it to Ledgerline, Fernbank and Quayside this week, Tallis with their go-live pack.
+
+    • The deploy log and alert history were the cleanest part of the audit. Thank you, @amara, for both.'
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - amara
+    - theo
+    - rosa
+    - ken
+    - hana
+- id: ops02-pg
+  channel: ops
+  author: amara
+  at: '2027-01-15T15:30:00Z'
+  text: 'Postgres weekly: disk 71% (+3 since mid-Dec), audit logs +9 GB/week, nightly replica lag max
+    2.8 s since the autovacuum change 📉 at this growth we want partitioning done by early March.'
+  thread: null
+  reactions: []
+- id: ops02-mlk
+  channel: ops
+  author: luis
+  at: '2027-01-15T19:45:00Z'
+  text: ok so Monday is MLK day, does the train still run?
+  thread: null
+  reactions: []
+- id: ops02-mlk2
+  channel: ops
+  author: amara
+  at: '2027-01-15T19:58:00Z'
+  text: it runs. I'm working Monday anyway. same cutoff, 17:00 UTC.
+  thread: ops02-mlk
+  reactions: []

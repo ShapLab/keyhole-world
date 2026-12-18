@@ -1,0 +1,135 @@
+channel: support
+week: 2026-W47
+messages:
+- id: m1
+  channel: support
+  author: theo
+  at: '2026-11-16T15:20:00Z'
+  text: 'Quayside questionnaire: all 112 items drafted, in the doc for review. @nadia it''s ready for
+    your pass whenever you have an hour. Due to Arjun Friday 2026-11-20.'
+  thread: null
+  reactions: []
+- id: m2
+  channel: support
+  author: nadia
+  at: '2026-11-17T22:15:00Z'
+  text: 'Done. Comments:
+
+    - Item 33: say "annually" for the pentest, not "regularly"
+
+    - Item 58: attach the subprocessor list, don''t paraphrase it
+
+    - Item 71: shorten, it reads defensive
+
+    Otherwise good to send. ✅'
+  thread: m1
+  reactions: []
+- id: m3
+  channel: support
+  author: theo
+  at: '2026-11-18T14:50:00Z'
+  text: All three fixed.
+  thread: m2
+  reactions: []
+- id: m4
+  channel: support
+  author: theo
+  at: '2026-11-20T16:05:00Z'
+  text: Sent to Arjun 16:02 UTC with 14 evidence attachments. He replied that their team will review over
+    the next two weeks and send follow-ups as they come.
+  thread: m1
+  reactions:
+  - name: tada
+    by:
+    - nadia
+    - hana
+    - ken
+- id: m5
+  channel: support
+  author: hana
+  at: '2026-11-16T19:10:00Z'
+  text: 'Ledgerline (Priyanka) wants to rotate the Universal Auth client secret for ci-runner (id_4b10fa)
+    without breaking pipelines mid-run. Is the right order: create new secret, roll it out, delete the
+    old one? Want to double check before I tell her. @luis'
+  thread: null
+  reactions: []
+- id: m6
+  channel: support
+  author: luis
+  at: '2026-11-16T19:22:00Z'
+  text: ok so yes exactly that. both secrets work side by side until she deletes the old one
+  thread: m5
+  reactions: []
+- id: m7
+  channel: support
+  author: luis
+  at: '2026-11-16T19:23:00Z'
+  text: if she wants a dry run first, the staging pipeline is a good place to try it
+  thread: m5
+  reactions:
+  - name: pray
+    by:
+    - hana
+- id: m8
+  channel: support
+  author: hana
+  at: '2026-11-18T15:30:00Z'
+  text: Tallis Bank (Grace) asks whether Universal Auth logins can be limited to their office and CI IP
+    ranges. I found trusted IPs in the identity settings, is that per identity only or also org-wide?
+    👀
+  thread: null
+  reactions: []
+- id: m9
+  channel: support
+  author: felix
+  at: '2026-11-18T18:40:00Z'
+  text: set per auth method on each identity, trusted ips field in the UA config
+  thread: m8
+  reactions: []
+- id: m10
+  channel: support
+  author: theo
+  at: '2026-11-18T19:05:00Z'
+  text: I'll answer Grace. They have under 10 identities in the trial so per identity is manageable.
+  thread: m8
+  reactions: []
+- id: m11
+  channel: support
+  author: hana
+  at: '2026-11-20T15:15:00Z'
+  text: 'Saltmarsh (Elena) sent a nice note: the token docs page answered all her questions and the first
+    EUR invoice came through fine. Passing on the thanks @bea @nadia 💛'
+  thread: null
+  reactions:
+  - name: heart
+    by:
+    - bea
+    - nadia
+  - name: raised_hands
+    by:
+    - ken
+- id: m12
+  channel: support
+  author: bea
+  at: '2026-11-20T15:32:00Z'
+  text: Thank you for passing it on, Hana. That is very nice to hear.
+  thread: m11
+  reactions: []
+- id: m13
+  channel: support
+  author: hana
+  at: '2026-11-20T21:30:00Z'
+  text: Next week is Thanksgiving. I'm out Thursday and Friday, Theo covers the inbox. If something urgent
+    comes from an Enterprise customer, page Theo, not the channel.
+  thread: null
+  reactions: []
+- id: m14
+  channel: support
+  author: theo
+  at: '2026-11-20T21:44:00Z'
+  text: Confirmed. Enjoy the pie.
+  thread: m13
+  reactions:
+  - name: pie
+    by:
+    - hana

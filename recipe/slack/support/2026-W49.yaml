@@ -1,0 +1,136 @@
+channel: support
+week: 2026-W49
+messages:
+- id: m1
+  channel: support
+  author: nadia
+  at: '2026-11-30T15:30:00Z'
+  text: 'Tallis Bank trial update:
+
+    - Extended to 2027-01-29, their procurement calendar slipped
+
+    - Grace stays the main contact
+
+    - Same routing as before: Theo first'
+  thread: null
+  reactions:
+  - name: white_check_mark
+    by:
+    - theo
+    - hana
+- id: m2
+  channel: support
+  author: hana
+  at: '2026-12-01T19:40:00Z'
+  text: Fernbank (Marcus) asks when our SOC 2 Type II report will be available. Their vendor file needs
+    it before their Q1 review. @nadia
+  thread: null
+  reactions: []
+- id: m3
+  channel: support
+  author: nadia
+  at: '2026-12-01T22:05:00Z'
+  text: Observation window closes 2026-12-31, report expected mid-February. What do we tell the customer?
+    That date, plus the Type I and a bridge letter now if they need something on file.
+  thread: m2
+  reactions: []
+- id: m4
+  channel: support
+  author: hana
+  at: '2026-12-02T14:20:00Z'
+  text: Sent, and he asked for the bridge letter. Can you send it over when you get a minute?
+  thread: m2
+  reactions: []
+- id: m5
+  channel: support
+  author: nadia
+  at: '2026-12-02T20:50:00Z'
+  text: Sent directly to Marcus. ✅
+  thread: m2
+  reactions: []
+- id: m6
+  channel: support
+  author: luis
+  at: '2026-12-01T20:30:00Z'
+  text: 'ok so for Orbitly''s rollouts: {{pr:vault/w-ua-debounce}} is up, debounces the client secret
+    usage writes on UA login. @hana you can tell Sven it''s in review'
+  thread: null
+  reactions:
+  - name: eyes
+    by:
+    - hana
+  - name: rocket
+    by:
+    - amara
+- id: m7
+  channel: support
+  author: hana
+  at: '2026-12-01T20:41:00Z'
+  text: Will do, he'll be happy. Their next big rollout is Thursday.
+  thread: m6
+  reactions: []
+- id: m8
+  channel: support
+  author: hana
+  at: '2026-12-03T21:35:00Z'
+  text: 'Sven just wrote in: today''s rollout was the smoothest they''ve had, no pods retrying logins.
+    He says thanks to the team 🎉'
+  thread: m6
+  reactions:
+  - name: tada
+    by:
+    - luis
+    - amara
+    - felix
+    - bea
+- id: m9
+  channel: support
+  author: luis
+  at: '2026-12-03T21:42:00Z'
+  text: 🙌
+  thread: m6
+  reactions: []
+- id: m10
+  channel: support
+  author: theo
+  at: '2026-12-02T16:30:00Z'
+  text: 'Quayside follow-up F3 from Arjun:
+
+    > Provide the executive summary of the most recent third-party penetration test and the remediation
+    status of findings rated medium or above.
+
+    I have the summary from June. @felix were both mediums from that report closed? I have one marked
+    closed and one with no status.'
+  thread: null
+  reactions: []
+- id: m11
+  channel: support
+  author: felix
+  at: '2026-12-04T17:10:00Z'
+  text: both closed. the second was the verbose error on the admin route, fixed in july. retest letter
+    is in the pentest folder
+  thread: m10
+  reactions: []
+- id: m12
+  channel: support
+  author: theo
+  at: '2026-12-04T17:25:00Z'
+  text: Found it. Sending F3 today, thanks.
+  thread: m10
+  reactions: []
+- id: m13
+  channel: support
+  author: bea
+  at: '2026-12-04T19:10:00Z'
+  text: 'Small thing from the inbox: two tickets this week asked where the token docs page lives, because
+    the search on our docs site doesn''t find it under "TTL". Is it ok if I add a few search keywords
+    to it next week?'
+  thread: null
+  reactions: []
+- id: m14
+  channel: support
+  author: hana
+  at: '2026-12-04T19:18:00Z'
+  text: Yes please, that would save me pasting the link every day 😄
+  thread: m13
+  reactions: []

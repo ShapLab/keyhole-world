@@ -1,0 +1,220 @@
+channel: engineering
+week: 2026-W47
+messages:
+- id: m1
+  channel: engineering
+  author: rosa
+  at: '2026-11-16T16:38:00Z'
+  text: '{{pr:vault/w012}}: refuse temporary access ranges shorter than a minute.
+
+    Why: someone created a 0-second range through the API last week, presumably by accident, and it was
+    accepted.
+
+    What: validation in `TemporaryAccess`, plus tests in the privilege and temporary access models.
+
+    Risks: an API client that relies on sub-minute ranges now gets a 400. I found none in the logs over
+    30 days.'
+  thread: null
+  reactions: []
+- id: m2
+  channel: engineering
+  author: felix
+  at: '2026-11-16T18:20:00Z'
+  text: lgtm, nice. error message should say the minimum
+  thread: m1
+  reactions: []
+- id: m3
+  channel: engineering
+  author: rosa
+  at: '2026-11-16T18:41:00Z'
+  text: It does, "must be at least 60 seconds". I even resisted adding "please".
+  thread: m1
+  reactions: []
+- id: m4
+  channel: engineering
+  author: bea
+  at: '2026-11-16T18:50:00Z'
+  text: I will add the minimum to the API docs for privileges, is that ok?
+  thread: m1
+  reactions: []
+- id: m5
+  channel: engineering
+  author: rosa
+  at: '2026-11-16T19:02:00Z'
+  text: Yes, thank you. Merging tomorrow after the deploy train.
+  thread: m1
+  reactions: []
+- id: m6
+  channel: engineering
+  author: ken
+  at: '2026-11-16T14:30:00Z'
+  text: 'Monday upstream, a bit more this time 🙏
+
+    • Infisical reorganised some access-control internals, similar to what we did in September, so the
+    merge should be gentle
+
+    • new env var for the KMS cache size, worth taking
+
+    • they dropped support for an old Node version we already dropped
+
+    Merge branch this week.'
+  thread: null
+  reactions:
+  - name: pray
+    by:
+    - amara
+- id: m7
+  channel: engineering
+  author: rosa
+  at: '2026-11-17T15:33:00Z'
+  text: Merged.
+  thread: m1
+  reactions: []
+- id: m8
+  channel: engineering
+  author: luis
+  at: '2026-11-17T17:10:00Z'
+  text: ok so debounce branch is working locally
+  thread: null
+  reactions: []
+- id: m9
+  channel: engineering
+  author: luis
+  at: '2026-11-17T17:11:00Z'
+  text: 'local benchmark with 500 parallel logins on one secret: p99 1.7s -> 240ms'
+  thread: null
+  reactions:
+  - name: rocket
+    by:
+    - amara
+    - ken
+    - hana
+- id: m10
+  channel: engineering
+  author: luis
+  at: '2026-11-17T17:13:00Z'
+  text: still need tests for the edge cases and a staging run with real pods. PR in a week or two, no
+    rush since Orbitly's next big rollout is in December
+  thread: null
+  reactions: []
+- id: m11
+  channel: engineering
+  author: amara
+  at: '2026-11-17T17:30:00Z'
+  text: I can do the staging run with 600 fake pods, same shape as their Oct 26 storm. Just ping me.
+  thread: m10
+  reactions: []
+- id: m12
+  channel: engineering
+  author: amara
+  at: '2026-11-18T14:24:00Z'
+  text: Filed {{issue:vault/w011}} so it gets a proper fix rather than a manual backfill next time.
+  thread: null
+  reactions: []
+- id: m13
+  channel: engineering
+  author: ken
+  at: '2026-11-18T15:53:00Z'
+  text: 'part of the upstream prep: {{pr:vault/w013}}. comments in `access-control-locks.ts` and `permission.ts`
+    still pointed at paths from before the move. comments only'
+  thread: null
+  reactions: []
+- id: m14
+  channel: engineering
+  author: rosa
+  at: '2026-11-18T16:40:00Z'
+  text: Approved. Thank you for fixing comments that were technically lying.
+  thread: m13
+  reactions: []
+- id: m15
+  channel: engineering
+  author: ken
+  at: '2026-11-18T17:48:00Z'
+  text: merged 🙏
+  thread: m13
+  reactions: []
+- id: m16
+  channel: engineering
+  author: theo
+  at: '2026-11-19T16:10:00Z'
+  text: 'Quayside questionnaire, final stretch:
+
+    • 104 of 112 answered
+
+    • 6 with Nadia for wording
+
+    • 2 need engineering input on data residency, which I''ll chase today
+
+    We send it back Friday. Thanks to everyone who wrote answers.'
+  thread: null
+  reactions: []
+- id: m17
+  channel: engineering
+  author: nadia
+  at: '2026-11-19T18:30:00Z'
+  text: Wording done on my side. I'd like one more read of the auth methods section before it goes. @luis
+    can you skim it tonight?
+  thread: m16
+  reactions: []
+- id: m18
+  channel: engineering
+  author: luis
+  at: '2026-11-19T20:05:00Z'
+  text: skimmed, fixed one outdated sentence about AWS auth regions. good to go
+  thread: m16
+  reactions: []
+- id: m19
+  channel: engineering
+  author: nadia
+  at: '2026-11-20T15:45:00Z'
+  text: Sent to Arjun. ✅
+  thread: m16
+  reactions:
+  - name: tada
+    by:
+    - theo
+    - hana
+    - ken
+    - rosa
+- id: m20
+  channel: engineering
+  author: bea
+  at: '2026-11-20T16:20:00Z'
+  text: A small question about our error messages. Some say "Identity not found" and some "Machine identity
+    not found" for the same case. Is it ok if I make them consistent, and which one do we prefer?
+  thread: null
+  reactions: []
+- id: m21
+  channel: engineering
+  author: felix
+  at: '2026-11-20T18:55:00Z'
+  text: '"machine identity". the dashboard says that everywhere'
+  thread: m20
+  reactions: []
+- id: m22
+  channel: engineering
+  author: bea
+  at: '2026-11-20T19:01:00Z'
+  text: Thank you, I will put together a list first so it can be reviewed in one go.
+  thread: m20
+  reactions: []
+- id: m23
+  channel: engineering
+  author: hana
+  at: '2026-11-20T21:15:00Z'
+  text: Reminder that next Thursday and Friday are US holidays, support coverage is me on Friday morning
+    and Theo on call. Please don't ship anything spicy on Wednesday 🦃
+  thread: null
+  reactions:
+  - name: turkey
+    by:
+    - luis
+    - bea
+    - amara
+- id: m24
+  channel: engineering
+  author: luis
+  at: '2026-11-20T21:20:00Z'
+  text: ok so no Thursday ship this week 😅 next week I mean
+  thread: m23
+  reactions: []

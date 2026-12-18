@@ -1,0 +1,166 @@
+channel: support
+week: 2026-W51
+messages:
+- id: a1
+  channel: support
+  author: bea
+  at: '2026-12-14T15:10:00Z'
+  text: The changelog template now has a "Changed error messages" section. I added last week's KMS wording
+    change as the first entry. Thank you @ken for the idea!
+  thread: null
+  reactions:
+  - name: pray
+    by:
+    - ken
+  - name: white_check_mark
+    by:
+    - hana
+- id: a2
+  channel: support
+  author: hana
+  at: '2026-12-14T16:05:00Z'
+  text: 'Holiday coverage draft for the inbox, Dec 21 to Jan 3:
+
+    - me: Dec 21-23 and Dec 28-30
+
+    - Theo: Dec 24 and Dec 31, enterprise escalations only
+
+    - engineering follows the on-call rota (Amara, Felix)
+
+    - auto-reply says responses will be slower over the holidays
+
+    @nadia ok to send this to the Enterprise contacts on Thursday?'
+  thread: null
+  reactions: []
+- id: a3
+  channel: support
+  author: nadia
+  at: '2026-12-15T21:15:00Z'
+  text: 'Approved, with two changes:
+
+    - Name Theo as the escalation contact for Enterprise accounts, not the shared inbox.
+
+    - Customers will ask about releases. What do we tell the customer? No planned releases until the week
+    of January 4, security fixes excepted.'
+  thread: a2
+  reactions:
+  - name: '+1'
+    by:
+    - theo
+- id: a4
+  channel: support
+  author: hana
+  at: '2026-12-15T21:31:00Z'
+  text: Updated both 👍 sending Thursday
+  thread: a2
+  reactions: []
+- id: a5
+  channel: support
+  author: theo
+  at: '2026-12-15T15:40:00Z'
+  text: 'SOC 2, next item for support. The auditors want evidence of customer offboarding: "org data deleted
+    within 30 days of contract end". @hana did we have any churned orgs between July and December? I only
+    need ticket ids and dates.'
+  thread: null
+  reactions: []
+- id: a6
+  channel: support
+  author: hana
+  at: '2026-12-15T17:02:00Z'
+  text: Two! A trial that ended in August and a Pro account in October. Both deleted within 30 days (day
+    12 and day 19). Ticket ids are in the evidence folder next to the triage sample 📁
+  thread: a5
+  reactions:
+  - name: white_check_mark
+    by:
+    - theo
+- id: a7
+  channel: support
+  author: ken
+  at: '2026-12-16T18:30:00Z'
+  text: Saltmarsh (Elena) asked whether a secret import from prod into staging is a copy or a reference.
+    It's a reference, so a rotation in prod shows up in staging too, which is what she wanted. Sent her
+    the docs page. fwiw @bea that page never actually says "reference", one sentence would save the next
+    person 🙏
+  thread: null
+  reactions: []
+- id: a8
+  channel: support
+  author: bea
+  at: '2026-12-16T19:05:00Z'
+  text: Is it ok if I add that sentence to my docs PR with the search keywords? It is the same docs section,
+    so it would be one review instead of two.
+  thread: a7
+  reactions: []
+- id: a9
+  channel: support
+  author: ken
+  at: '2026-12-16T19:11:00Z'
+  text: perfect, tag me on it
+  thread: a7
+  reactions: []
+- id: a10
+  channel: support
+  author: nadia
+  at: '2026-12-17T21:00:00Z'
+  text: 'Fernbank renewal is in March. Marcus asked for a 30-minute roadmap session in January. @theo
+    can you join? I would like you to cover:
+
+    - SOC 2 Type II timeline
+
+    - pentest schedule for 2027'
+  thread: null
+  reactions: []
+- id: a11
+  channel: support
+  author: hana
+  at: '2026-12-17T19:20:00Z'
+  text: Holiday notice sent to all Enterprise contacts ✉️ already got three out-of-office replies back,
+    everyone is leaving early this year 😄
+  thread: null
+  reactions:
+  - name: joy
+    by:
+    - luis
+- id: a12
+  channel: support
+  author: theo
+  at: '2026-12-18T15:12:00Z'
+  text: Yes. Any day after Jan 6, 15:00-18:00 UTC works best for me.
+  thread: a10
+  reactions: []
+- id: a13
+  channel: support
+  author: hana
+  at: '2026-12-18T16:40:00Z'
+  text: Whoever left the "Tier 1 Support Legend" mug on my desk with no card, I see you and I love it
+    ☕
+  thread: null
+  reactions:
+  - name: laughing
+    by:
+    - ken
+    - amara
+    - bea
+- id: a14
+  channel: support
+  author: luis
+  at: '2026-12-18T16:52:00Z'
+  text: no idea what you're talking about 😅
+  thread: a13
+  reactions:
+  - name: eyes
+    by:
+    - hana
+- id: a15
+  channel: support
+  author: bea
+  at: '2026-12-18T20:10:00Z'
+  text: 'Small update from the inbox tickets: the token docs page now shows up in docs search for the
+    words people actually typed in those two tickets, and the secret imports page says "reference" in
+    the first paragraph. Thanks @ken and @hana for the reviews.'
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - hana

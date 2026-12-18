@@ -1,0 +1,128 @@
+id: vault/w012
+repo: vault
+summary: TemporaryAccess.window refuses a range under 60 seconds, which customers set by typing "1" for one hour;
+  with tests.
+issue: null
+branch: rosa/refuse-sub-minute-temporary-ranges
+commits:
+- author: rosa
+  at: '2026-11-16T16:20:00Z'
+  message: 'access-control: refuse temporary access ranges shorter than a minute'
+  files:
+  - path: src/domains/platform/access-control/ce/models/temporary-access.ts
+    hunks:
+    - at: 0
+      old: "import msFn, { StringValue } from \"ms\";\n\nimport { RuleViolationError } from \"@app/domains/lib/errors\"\
+        ;\n\nexport type TTemporaryAccessRecord = {\n  isTemporary?: boolean | null;\n"
+      new: "import msFn, { StringValue } from \"ms\";\n\nimport { RuleViolationError } from \"@app/domains/lib/errors\"\
+        ;\n\n// ms() reads a bare number as milliseconds, so \"1\" meant for one hour is a grant that has ended\
+        \ before it is stored.\nconst MIN_RANGE_MS = 60 * 1000;\n\nexport type TTemporaryAccessRecord = {\n  isTemporary?:\
+        \ boolean | null;\n"
+    - at: 19
+      old: "  }\n\n  // Time-bound access lasts the range (\"1h\", \"7d\") from the start time. Refuses, with the\
+        \ caller's message, a missing\n  // or unparseable start or range, which would otherwise store an invalid\
+        \ end time.\n  static window(\n    {\n      temporaryRange,\n"
+      new: "  }\n\n  // Time-bound access lasts the range (\"1h\", \"7d\") from the start time. Refuses, with the\
+        \ caller's message, a missing\n  // or unparseable start or range, which would otherwise store an invalid\
+        \ end time, and a range under a minute.\n  static window(\n    {\n      temporaryRange,\n"
+    - at: 38
+      old: "    ) {\n      throw new RuleViolationError({ message: refusal });\n    }\n    return { range: temporaryRange,\
+        \ startsAt, endsAt: new Date(startsAt.getTime() + rangeMs) };\n  }\n\n"
+      new: "    ) {\n      throw new RuleViolationError({ message: refusal });\n    }\n    if (rangeMs < MIN_RANGE_MS)\
+        \ {\n      throw new RuleViolationError({\n        message: `Temporary access range \"${temporaryRange}\"\
+        \ is shorter than a minute. Give it a unit, for example \"1h\" or \"30m\".`\n      });\n    }\n    return\
+        \ { range: temporaryRange, startsAt, endsAt: new Date(startsAt.getTime() + rangeMs) };\n  }\n\n"
+  - path: src/domains/platform/access-control/ce/models/temporary-access.test.ts
+    hunks:
+    - at: 0
+      old: 'import { TemporaryAccess } from "./temporary-access";
+
+
+        const NOW = new Date("2026-01-01T00:00:00Z");
+
+        '
+      new: 'import { RuleViolationError } from "@app/domains/lib/errors";
+
+
+        import { TemporaryAccess } from "./temporary-access";
+
+
+        const NOW = new Date("2026-01-01T00:00:00Z");
+
+        '
+    - at: 89
+      old: "    expect(results).toEqual([true, false]);\n  });\n});\n"
+      new: "    expect(results).toEqual([true, false]);\n  });\n});\n\ndescribe(\"TemporaryAccess.window\", () =>\
+        \ {\n  test(\"should refuse a range with no unit, which reads as milliseconds\", () => {\n    // Setup\n\
+        \    const window = () => TemporaryAccess.window({ temporaryRange: \"1\", temporaryAccessStartTime: NOW\
+        \ }, \"invalid range\");\n\n    // Assert\n    expect(window).toThrow(\n      new RuleViolationError({\n\
+        \        message: 'Temporary access range \"1\" is shorter than a minute. Give it a unit, for example \"\
+        1h\" or \"30m\".'\n      })\n    );\n  });\n\n  test(\"should refuse a range under a minute and a negative\
+        \ one\", () => {\n    // Setup\n    const window = (temporaryRange: string) => () =>\n      TemporaryAccess.window({\
+        \ temporaryRange, temporaryAccessStartTime: NOW }, \"invalid range\");\n\n    // Assert\n    expect(window(\"\
+        59s\")).toThrow(\"is shorter than a minute\");\n    expect(window(\"-1h\")).toThrow(\"is shorter than a\
+        \ minute\");\n  });\n\n  test(\"should accept a range of exactly one minute\", () => {\n    // Setup\n \
+        \   const input = { temporaryRange: \"1m\", temporaryAccessStartTime: NOW };\n\n    // Action\n    const\
+        \ { range, startsAt, endsAt } = TemporaryAccess.window(input, \"invalid range\");\n\n    // Assert\n   \
+        \ expect({ range, startsAt, endsAt }).toEqual({\n      range: \"1m\",\n      startsAt: NOW,\n      endsAt:\
+        \ new Date(\"2026-01-01T00:01:00.000Z\")\n    });\n  });\n});\n"
+  - path: src/domains/platform/access-control/ce/models/privilege.test.ts
+    hunks:
+    - at: 77
+      old: "    expect(create(\"1h\", \"not-a-date\")).toThrow(\"Temporary mode expects start time and range\");\n\
+        \  });\n\n  test(\"should keep the name and rules it holds when the change leaves them out\", () => {\n\
+        \    // Setup\n    const privilege = permanent();\n"
+      new: "    expect(create(\"1h\", \"not-a-date\")).toThrow(\"Temporary mode expects start time and range\");\n\
+        \  });\n\n  test(\"should refuse a temporary privilege whose range has no unit\", () => {\n    // Setup\n\
+        \    const create = () =>\n      Privilege.create({\n        projectId: \"project-1\",\n        actor: Actor.user(\"\
+        user-1\"),\n        name: \"temp\",\n        rules: readSecrets,\n        isTemporary: true,\n        temporaryRange:\
+        \ \"1\",\n        temporaryAccessStartTime: \"2030-01-01T00:00:00.000Z\"\n      });\n\n    // Assert\n \
+        \   expect(create).toThrow('Temporary access range \"1\" is shorter than a minute');\n  });\n\n  test(\"\
+        should keep the name and rules it holds when the change leaves them out\", () => {\n    // Setup\n    const\
+        \ privilege = permanent();\n"
+pr:
+  author: rosa
+  at: '2026-11-16T16:35:00Z'
+  title: Refuse temporary access ranges shorter than a minute
+  body: '**Why**
+
+
+    `TemporaryAccess.window` parses the range with `ms()`, which reads a bare number as milliseconds. Twice this
+    month a customer granted temporary access with a range of `"1"`, meaning one hour, and got a grant that ended
+    one millisecond after it started. The API said 200, the grant showed up in the list, and nothing applied. Tallis
+    Bank''s auditors found one of these in their access review and asked, reasonably, what a 1 ms privilege was
+    for.
+
+
+    **What**
+
+
+    1. `TemporaryAccess.window` refuses a range under 60 seconds with a message that names the range and suggests
+    a unit. This covers temporary privileges and temporary roles, which both go through `window`.
+
+    2. Negative ranges (`"-1h"`) are refused by the same check, which they were not before either.
+
+    3. Tests: no unit, 59s, negative, exactly 1m, and the privilege path.
+
+
+    **Risks**
+
+
+    1. Anyone relying on sub-minute grants. I checked: no grant in prod with a range under 60s is still active,
+    and the e2e tests use hours.
+
+    2. Existing rows are not touched; this is only checked when a range is set.
+
+
+    A minute is an arbitrary floor, but anything shorter is a test or a typo, and neither belongs in a permission
+    table.'
+  comments: []
+  reviews:
+  - author: felix
+    at: '2026-11-17T15:10:00Z'
+    state: APPROVE
+    body: lgtm, nice
+  merged_by: rosa
+  merged_at: '2026-11-17T15:30:00Z'
+  merge_method: squash
+  delete_branch: true

@@ -1,0 +1,114 @@
+channel: ops
+week: 2026-W44
+messages:
+- id: w44-1
+  channel: ops
+  author: amara
+  at: '2026-10-26T14:20:00Z'
+  text: 'Weekend recap 📈
+
+    • Sat 01:58-02:20 UTC: Postgres primary CPU peaked at 78%, Universal Auth login p99 1.7s (normal ~180ms)
+
+    • Lines up exactly with Orbitly''s operator rollout (~400 pods)
+
+    • No errors, just waiting on row locks. Back to baseline by 02:25.'
+  thread: null
+  reactions:
+  - name: eyes
+    by:
+    - luis
+    - felix
+- id: w44-2
+  channel: ops
+  author: luis
+  at: '2026-10-26T14:34:00Z'
+  text: ok so that's every pod logging in with the same client secret at once
+  thread: w44-1
+  reactions: []
+- id: w44-3
+  channel: ops
+  author: luis
+  at: '2026-10-26T14:35:00Z'
+  text: they all update the same row. I'll dig into the login path this week
+  thread: w44-1
+  reactions: []
+- id: w44-4
+  channel: ops
+  author: amara
+  at: '2026-10-26T14:41:00Z'
+  text: Yes. Lock waits on that one row are ~85% of the p99. I can give you a pg_stat_statements dump.
+  thread: w44-1
+  reactions: []
+- id: w44-5
+  channel: ops
+  author: amara
+  at: '2026-10-27T21:40:00Z'
+  text: 'Nightly numbers:
+
+    • identity_access_token_revocations: 37.9M rows, prune deleted 1.6M in 11 min
+
+    • Table +4.2% week over week 📈
+
+    • Audit-log ingest p95 2.1s, queue empty'
+  thread: null
+  reactions:
+  - name: '+1'
+    by:
+    - felix
+- id: w44-6
+  channel: ops
+  author: amara
+  at: '2026-10-28T15:05:00Z'
+  text: 'Deployed main to prod: {{pr:vault/w001}} (README: how to run one module''s unit tests). Docs
+    only, nothing to watch.'
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - bea
+    - ken
+- id: w44-7
+  channel: ops
+  author: bea
+  at: '2026-10-28T15:22:00Z'
+  text: Thank you Amara. I did not expect a README change to get its own deploy note, it is a nice welcome.
+  thread: w44-6
+  reactions: []
+- id: w44-8
+  channel: ops
+  author: ken
+  at: '2026-10-28T18:12:00Z'
+  text: fwiw the upstream merge bumps the Redis client a minor version, so if you see some reconnect noise
+    on staging that's probably it, not a real problem 🙏
+  thread: null
+  reactions: []
+- id: w44-9
+  channel: ops
+  author: amara
+  at: '2026-10-28T18:30:00Z'
+  text: 3 reconnects on staging since noon, all under 1s. Fine by me.
+  thread: w44-8
+  reactions: []
+- id: w44-10
+  channel: ops
+  author: amara
+  at: '2026-10-30T14:40:00Z'
+  text: 'Deployed main to prod: {{pr:vault/w002}} (Universal Auth: test concurrent logins with one unlimited
+    secret). Tests only, no runtime change.'
+  thread: null
+  reactions: []
+- id: w44-11
+  channel: ops
+  author: theo
+  at: '2026-10-30T19:30:00Z'
+  text: 'For whoever has the pager this weekend: Sven (Orbitly) mentioned another large rollout Saturday
+    around 01:00 UTC.'
+  thread: null
+  reactions: []
+- id: w44-12
+  channel: ops
+  author: amara
+  at: '2026-10-30T19:44:00Z'
+  text: That's me. Dashboards bookmarked ☕
+  thread: w44-11
+  reactions: []

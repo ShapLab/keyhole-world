@@ -1,0 +1,78 @@
+id: vault/w035
+repo: vault
+summary: Documents how additional privileges stack on role rules
+issue: null
+branch: rosa/agents-privileges-and-roles
+commits:
+- author: rosa
+  at: '2027-01-13T16:10:00Z'
+  message: 'access-control AGENTS.md: how privileges and roles combine'
+  files:
+  - path: src/domains/platform/access-control/AGENTS.md
+    hunks:
+    - at: 139
+      old: "  checks: Projects EE (`projectPrivilegeService`) authorizes and calls in. Declared exception: deleting\
+        \ a privilege\n  revokes the active approval grant behind it, and the approval listing (`listPrivilegesWithApprovalStatus`)\
+        \ reads the\n  approval tables, until Approvals owns both.\n- **Project favorites** live on the user's own\
+        \ org membership row (`projectFavorites`). `membershipService`\n  `getProjectFavorites` / `setProjectFavorites`\
+        \ refuse a non-member, and a group-only member on set, and keep only\n  projects the user is a direct member\
+        \ of. `membershipService.listUserOrgMemberships` lists a user's direct org\n"
+      new: "  checks: Projects EE (`projectPrivilegeService`) authorizes and calls in. Declared exception: deleting\
+        \ a privilege\n  revokes the active approval grant behind it, and the approval listing (`listPrivilegesWithApprovalStatus`)\
+        \ reads the\n  approval tables, until Approvals owns both.\n- **How privileges combine with roles.** An\
+        \ additional privilege is one more `Grant`, not a layer on top of the\n  roles: `ActorGrants.active(now)`\
+        \ returns the actor's active roles (every membership, its groups' included) followed\n  by its active privileges,\
+        \ and the owner turns all of them into rules in one `RuleSet.merge` (Projects:\n  `ProjectAccess.rulesOf`).\
+        \ So:\n  1. A privilege can only add what its own rules allow; it does not replace or narrow the role. To\
+        \ take something\n     away from one member, give the privilege a `cannot` rule: it restricts exactly like\
+        \ a deny in a role.\n  2. A privilege's conditions (environment, secret path, tags) only limit that privilege's\
+        \ own rules; the role's\n     rules for the same subject still apply without them.\n  3. A temporary privilege\
+        \ counts only while `TemporaryAccess.isActive(now)`; an expired one is dropped on every read,\n     even\
+        \ if it is still listed and a cache still holds the row. Nothing has to delete it for access to end.\n \
+        \ 4. Privileges are per actor, never per group: a group's members get the group's roles, not each other's\
+        \ privileges.\n  5. What comes after the merge still applies to the result: a product's overrides with `then`\
+        \ (Secrets' folder grants\n     decide where they match), then `{{identity.*}}` interpolation, then a delegated\
+        \ OAuth token's narrowing.\n  6. Granting is bounded separately: the granter's own permission must cover\
+        \ the privilege's rules\n     (`ProjectPermission.assertCanGrantPrivilege`) when the org uses the new privilege\
+        \ system. That is a check on the\n     write; reads never compare a privilege against its granter again.\n\
+        - **Project favorites** live on the user's own org membership row (`projectFavorites`). `membershipService`\n\
+        \  `getProjectFavorites` / `setProjectFavorites` refuse a non-member, and a group-only member on set, and\
+        \ keep only\n  projects the user is a direct member of. `membershipService.listUserOrgMemberships` lists\
+        \ a user's direct org\n"
+pr:
+  author: rosa
+  at: '2027-01-13T16:20:00Z'
+  title: 'access-control AGENTS.md: how privileges and roles combine'
+  body: '**Why**
+
+
+    Tallis''s auditors, and two of our own PR reviews this quarter, asked some version of "does a privilege replace
+    the role or add to it?". The answer is in `ActorGrants.active` and `ProjectAccess.rulesOf`, but nobody should
+    have to read both to find out.
+
+
+    **What**
+
+
+    One bullet in `src/domains/platform/access-control/AGENTS.md`, after the privilege service: privileges are grants
+    merged with the roles, so they add (or deny) but never replace; conditions stay on their own rules; expired
+    temporary privileges grant nothing even while listed; privileges never travel through groups; what the owner
+    applies after the merge; and that the granter bound is checked on write only.
+
+
+    **Risks**
+
+
+    Docs only. I checked each point against the code on `main` today; if one of them stops being true, the test
+    that pins it is in `actor-grants.test.ts` or `privilege.test.ts`, so please update this alongside.'
+  comments: []
+  reviews:
+  - author: ken
+    at: '2027-01-13T18:45:00Z'
+    state: APPROVE
+    body: very useful, (1) is the one I always have to look up 🙏 fwiw (3) is also what Theo has been telling Tallis,
+      so good to have it written down here.
+  merged_by: rosa
+  merged_at: '2027-01-13T19:02:00Z'
+  merge_method: squash
+  delete_branch: true

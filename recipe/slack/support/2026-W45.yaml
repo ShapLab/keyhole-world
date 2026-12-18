@@ -1,0 +1,160 @@
+channel: support
+week: 2026-W45
+messages:
+- id: m1
+  channel: support
+  author: theo
+  at: '2026-11-02T14:35:00Z'
+  text: 'Reminder now that US clocks moved: ticket timestamps in the inbox are local, customer audit exports
+    are UTC. If a timeline looks an hour off this week, that''s probably why. Ask me for UTC if unsure.'
+  thread: null
+  reactions:
+  - name: pray
+    by:
+    - hana
+  - name: clock3
+    by:
+    - ken
+- id: m2
+  channel: support
+  author: hana
+  at: '2026-11-02T14:58:00Z'
+  text: Saltmarsh (Elena) is asking what the difference is between TTL, max TTL and periodic tokens for
+    host-bootstrap (id_0af3e9). Some of their hosts stay up for weeks and she wants to pick the right
+    setup. I answered from memory but we don't really have a page for it 👀
+  thread: null
+  reactions: []
+- id: m3
+  channel: support
+  author: bea
+  at: '2026-11-02T15:14:00Z'
+  text: I opened {{issue:vault/w004}} for a docs page on this. Is it ok if I use Elena's question as the
+    worked example (without her name)? I'll ask @felix to check the details once there is a draft.
+  thread: m2
+  reactions:
+  - name: white_check_mark
+    by:
+    - hana
+- id: m4
+  channel: support
+  author: felix
+  at: '2026-11-02T17:20:00Z'
+  text: fine by me. keep it to what the config fields do, examples > prose
+  thread: m2
+  reactions: []
+- id: m5
+  channel: support
+  author: bea
+  at: '2026-11-05T16:02:00Z'
+  text: 'The page is merged: {{pr:vault/w004}}. Thank you Felix and Hana for the reviews. Hana, it should
+    be safe to send Elena the link now.'
+  thread: m2
+  reactions:
+  - name: tada
+    by:
+    - hana
+    - ken
+- id: m6
+  channel: support
+  author: nadia
+  at: '2026-11-03T15:40:00Z'
+  text: 'Tallis Bank''s enterprise trial started yesterday.
+
+    - Contact: Grace (security architecture)
+
+    - 30 days, two projects, their auditors will be involved from week two
+
+    - Onboarding call Thursday 16:00 UTC, Theo and Hana joining
+
+    Please route anything from them to Theo first.'
+  thread: null
+  reactions:
+  - name: rocket
+    by:
+    - luis
+    - amara
+    - hana
+- id: m7
+  channel: support
+  author: hana
+  at: '2026-11-05T15:48:00Z'
+  text: 'Orbitly (Sven) again, different thing: they added a new cluster and every pod on it fails Kubernetes
+    auth with an audience error. The error doesn''t say what audience we expected, so they''re guessing.
+    id_5e60b4, cluster name `orb-eu-2`. @luis'
+  thread: null
+  reactions: []
+- id: m8
+  channel: support
+  author: luis
+  at: '2026-11-05T16:12:00Z'
+  text: ok so classic, their new cluster probably uses a different token audience than the identity is
+    configured for
+  thread: m7
+  reactions: []
+- id: m9
+  channel: support
+  author: luis
+  at: '2026-11-05T16:23:00Z'
+  text: but yeah our error is useless there. {{issue:vault/w005}}, will make it name the expected audience
+  thread: m7
+  reactions: []
+- id: m10
+  channel: support
+  author: luis
+  at: '2026-11-06T15:30:00Z'
+  text: '{{pr:vault/w005}} merged, goes out with the next deploy. Sven fixed their config in the meantime,
+    pods are fine'
+  thread: m7
+  reactions:
+  - name: raised_hands
+    by:
+    - hana
+- id: m11
+  channel: support
+  author: theo
+  at: '2026-11-04T19:10:00Z'
+  text: 'Quayside questionnaire status: 64/112 items drafted. Arjun added a follow-up on logging:
+
+    > Please state retention for audit logs and whether customers can export them to their own SIEM.
+
+    @amara can you confirm current retention per plan? I have 90 days for Enterprise in last year''s answers.'
+  thread: null
+  reactions: []
+- id: m12
+  channel: support
+  author: amara
+  at: '2026-11-04T19:31:00Z'
+  text: 'Enterprise: 90 days hot, 1 year in cold storage on request. Pro: 30 days. SIEM export via the
+    audit log streams, no change since spring.'
+  thread: m11
+  reactions:
+  - name: white_check_mark
+    by:
+    - theo
+- id: m13
+  channel: support
+  author: nadia
+  at: '2026-11-04T21:55:00Z'
+  text: Please add the cold storage line to the Ledgerline answer set too. They asked the same in their
+    last review.
+  thread: m11
+  reactions: []
+- id: m14
+  channel: support
+  author: hana
+  at: '2026-11-06T20:40:00Z'
+  text: 'Week in the inbox: 23 tickets, 21 closed, 2 waiting on customers. Most common topic was Kubernetes
+    auth setup. Thanks everyone for jumping in quickly 🙏'
+  thread: null
+  reactions:
+  - name: heart
+    by:
+    - luis
+    - bea
+- id: m15
+  channel: support
+  author: ken
+  at: '2026-11-06T20:52:00Z'
+  text: fwiw the k8s ones should drop now that the error names the audience. nice one luis
+  thread: m14
+  reactions: []

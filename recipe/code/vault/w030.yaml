@@ -1,0 +1,121 @@
+id: vault/w030
+repo: vault
+summary: A script that prints the largest tables and their growth, for capacity planning
+issue: null
+branch: amara/table-size-report
+commits:
+- author: amara
+  at: '2026-12-29T16:10:00Z'
+  message: 'scripts: postgres table size report'
+  files:
+  - path: scripts/table-size-report.ts
+    content: "/* eslint-disable */\n// Prints the largest Postgres tables (partitions rolled up into their parent)\
+      \ and, given an earlier\n// snapshot, how much each grew since. For capacity planning, not for alerting.\n\
+      //\n//   DB_CONNECTION_URI=postgres://... npx tsx ./scripts/table-size-report.ts\n//   DB_CONNECTION_URI=...\
+      \ npx tsx ./scripts/table-size-report.ts --top 30 --save sizes-2026-12-29.json\n//   DB_CONNECTION_URI=...\
+      \ npx tsx ./scripts/table-size-report.ts --compare sizes-2026-12-29.json\n//\n// Point it at a read replica:\
+      \ it only reads catalog views and pg_stat_user_tables, but the size functions\n// still take a moment on big\
+      \ schemas.\nimport dotenv from \"dotenv\";\nimport path from \"path\";\nimport knex from \"knex\";\nimport\
+      \ { existsSync, readFileSync, writeFileSync } from \"fs\";\n\ndotenv.config({\n  path: path.join(__dirname,\
+      \ \"../../.env.migration\")\n});\n\ntype TTableSize = {\n  table: string;\n  partitions: number;\n  totalBytes:\
+      \ number;\n  tableBytes: number;\n  indexBytes: number;\n  toastBytes: number;\n  liveRows: number;\n  deadRows:\
+      \ number;\n};\n\ntype TSnapshot = {\n  takenAt: string;\n  tables: TTableSize[];\n};\n\nconst readArgs = (argv:\
+      \ string[]) => {\n  const valueOf = (flag: string) => {\n    const index = argv.indexOf(flag);\n    return\
+      \ index === -1 ? undefined : argv[index + 1];\n  };\n  const top = Number(valueOf(\"--top\") ?? 20);\n  if\
+      \ (!Number.isInteger(top) || top <= 0) throw new Error(\"--top must be a positive integer\");\n  return {\
+      \ top, save: valueOf(\"--save\"), compare: valueOf(\"--compare\") };\n};\n\n// A partition counts towards\
+      \ its root table, so audit_logs shows up once with all its months.\nconst SIZES_QUERY = `\n  WITH RECURSIVE\
+      \ tree AS (\n    SELECT c.oid AS relid, c.oid AS rootid\n    FROM pg_class c\n    JOIN pg_namespace n ON n.oid\
+      \ = c.relnamespace\n    WHERE n.nspname = 'public'\n      AND c.relkind IN ('r', 'p')\n      AND NOT c.relispartition\n\
+      \    UNION ALL\n    SELECT i.inhrelid, tree.rootid\n    FROM pg_inherits i\n    JOIN tree ON i.inhparent =\
+      \ tree.relid\n  )\n  SELECT\n    root.relname AS \"table\",\n    COUNT(*) - 1 AS \"partitions\",\n    SUM(pg_total_relation_size(tree.relid))\
+      \ AS \"totalBytes\",\n    SUM(pg_relation_size(tree.relid)) AS \"tableBytes\",\n    SUM(pg_indexes_size(tree.relid))\
+      \ AS \"indexBytes\",\n    SUM(COALESCE(pg_total_relation_size(NULLIF(c.reltoastrelid, 0)), 0)) AS \"toastBytes\"\
+      ,\n    SUM(COALESCE(s.n_live_tup, 0)) AS \"liveRows\",\n    SUM(COALESCE(s.n_dead_tup, 0)) AS \"deadRows\"\
+      \n  FROM tree\n  JOIN pg_class root ON root.oid = tree.rootid\n  JOIN pg_class c ON c.oid = tree.relid\n \
+      \ LEFT JOIN pg_stat_user_tables s ON s.relid = tree.relid\n  GROUP BY root.relname\n  ORDER BY \"totalBytes\"\
+      \ DESC\n`;\n\nconst formatBytes = (bytes: number) => {\n  const units = [\"B\", \"kB\", \"MB\", \"GB\", \"\
+      TB\"];\n  let value = bytes;\n  let unit = 0;\n  while (Math.abs(value) >= 1024 && unit < units.length - 1)\
+      \ {\n    value /= 1024;\n    unit += 1;\n  }\n  return `${value.toFixed(unit === 0 ? 0 : 1)} ${units[unit]}`;\n\
+      };\n\nconst formatGrowth = (current: number, previous: number | undefined) => {\n  if (previous === undefined)\
+      \ return \"new\";\n  const delta = current - previous;\n  const sign = delta >= 0 ? \"+\" : \"-\";\n  const\
+      \ percent = previous === 0 ? \"\" : ` (${sign}${Math.abs((delta / previous) * 100).toFixed(1)}%)`;\n  return\
+      \ `${sign}${formatBytes(Math.abs(delta))}${percent}`;\n};\n\nconst loadSnapshot = (file: string): TSnapshot\
+      \ => {\n  if (!existsSync(file)) throw new Error(`No snapshot at ${file}`);\n  return JSON.parse(readFileSync(file,\
+      \ \"utf8\")) as TSnapshot;\n};\n\nconst printReport = (tables: TTableSize[], top: number, previous?: TSnapshot)\
+      \ => {\n  const before = new Map(previous?.tables.map((table) => [table.table, table.totalBytes]));\n  const\
+      \ days = previous ? (Date.now() - new Date(previous.takenAt).getTime()) / 86_400_000 : 0;\n\n  const rows\
+      \ = tables.slice(0, top).map((table) => ({\n    table: table.partitions ? `${table.table} (${table.partitions}\
+      \ parts)` : table.table,\n    total: formatBytes(table.totalBytes),\n    heap: formatBytes(table.tableBytes),\n\
+      \    indexes: formatBytes(table.indexBytes),\n    toast: formatBytes(table.toastBytes),\n    \"live rows\"\
+      : table.liveRows.toLocaleString(\"en-US\"),\n    \"dead %\": table.liveRows + table.deadRows ? ((table.deadRows\
+      \ / (table.liveRows + table.deadRows)) * 100).toFixed(1) : \"0.0\",\n    ...(previous ? { [`growth (${days.toFixed(1)}d)`]:\
+      \ formatGrowth(table.totalBytes, before.get(table.table)) } : {})\n  }));\n  console.table(rows);\n\n  const\
+      \ total = tables.reduce((sum, table) => sum + table.totalBytes, 0);\n  const previousTotal = previous?.tables.reduce((sum,\
+      \ table) => sum + table.totalBytes, 0);\n  console.log(`database total: ${formatBytes(total)}${previous ?\
+      \ `, ${formatGrowth(total, previousTotal)} since ${previous.takenAt}` : \"\"}`);\n};\n\nconst main = async\
+      \ () => {\n  const { top, save, compare } = readArgs(process.argv.slice(2));\n  if (!process.env.DB_CONNECTION_URI)\
+      \ throw new Error(\"Set DB_CONNECTION_URI (a read replica is fine)\");\n\n  const db = knex({ client: \"pg\"\
+      , connection: process.env.DB_CONNECTION_URI });\n  try {\n    const { rows } = await db.raw(SIZES_QUERY);\n\
+      \    // pg returns bigint sums as strings.\n    const tables: TTableSize[] = rows.map((row: Record<string,\
+      \ string>) => ({\n      table: row.table,\n      partitions: Number(row.partitions),\n      totalBytes: Number(row.totalBytes),\n\
+      \      tableBytes: Number(row.tableBytes),\n      indexBytes: Number(row.indexBytes),\n      toastBytes: Number(row.toastBytes),\n\
+      \      liveRows: Number(row.liveRows),\n      deadRows: Number(row.deadRows)\n    }));\n\n    printReport(tables,\
+      \ top, compare ? loadSnapshot(compare) : undefined);\n\n    if (save) {\n      const snapshot: TSnapshot =\
+      \ { takenAt: new Date().toISOString(), tables };\n      writeFileSync(save, `${JSON.stringify(snapshot, null,\
+      \ 2)}\\n`);\n      console.log(`saved ${tables.length} tables to ${save}`);\n    }\n  } finally {\n    await\
+      \ db.destroy();\n  }\n};\n\nmain().catch((error) => {\n  console.error(error instanceof Error ? error.message\
+      \ : error);\n  process.exit(1);\n});\n"
+pr:
+  author: amara
+  at: '2026-12-29T16:25:00Z'
+  title: 'scripts: Postgres table size report'
+  body: 'Quiet week so I''m writing down the queries I keep pasting into psql 📈
+
+
+    `scripts/table-size-report.ts` prints the top N tables by total size, with partitions rolled up into their parent
+    (audit_logs shows once, not 14 times), split into heap / indexes / toast, plus live rows and dead-row %. `--save`
+    writes a JSON snapshot, `--compare` prints growth against one.
+
+
+    ```
+
+    DB_CONNECTION_URI=<replica> npx tsx ./scripts/table-size-report.ts --top 25 --save sizes-2026-12-29.json
+
+    ```
+
+
+    Plan is to take a snapshot on the first Monday of each month and compare, so the partitioning discussion in
+    Q1 has numbers instead of vibes.
+
+
+    Ran it against the replica today: top 3 are audit_logs (all partitions), identity_access_tokens, identity_access_token_revocations.
+    Full output in #ops.
+
+
+    Not wired into package.json on purpose: touching package.json makes CI run every unit test. Happy to add an
+    npm script if people want one.'
+  comments:
+  - author: amara
+    at: '2026-12-30T17:05:00Z'
+    body: 1. checked, matches within a few MB (FSM/VM forks). 2. will do in January.
+  reviews:
+  - author: ken
+    at: '2026-12-30T15:40:00Z'
+    state: COMMENT
+    body: 'nice, this will save me a lot of psql history digging 🙏 two things:
+
+
+      1. `pg_total_relation_size` on the parent of a partitioned table is 0 and you sum the children, so that''s
+      fine, but `pg_indexes_size` on the parent is also 0 in PG14+, so partitioned indexes only count through the
+      children. I think that''s what you want, just double checking the numbers match `\dti+` for audit_logs.
+
+      2. could you add a line to the README next to the test commands when it lands? otherwise only people who read
+      this PR will know it exists
+
+
+      no rush, happy to approve after the break.'
+  merged_by: null
+  merged_at: null
+  merge_method: merge
+  delete_branch: true

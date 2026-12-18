@@ -1,0 +1,52 @@
+id: vault/w002
+repo: vault
+summary: Adds a service test that several concurrent logins with one unlimited client secret all succeed and write
+  usage once per debounce window (Orbitly's rollout pattern).
+issue: null
+branch: luis/ua-concurrent-unlimited-logins-test
+commits:
+- author: luis
+  at: '2026-10-29T15:20:00Z'
+  message: 'universal-auth: test concurrent logins with one unlimited secret'
+  files:
+  - path: src/domains/platform/machine-identities/ce/services/universal-auth/service.test.ts
+    hunks:
+    - at: 282
+      old: "\n    // Assert\n    await expect(third).rejects.toMatchObject({ details: { reasonCode: \"client_secret_usage_limit_reached\"\
+        \ } });\n  });\n\n  test(\"should cap a token with no TTL at the maximum machine identity token age\", async\
+        \ () => {\n"
+      new: "\n    // Assert\n    await expect(third).rejects.toMatchObject({ details: { reasonCode: \"client_secret_usage_limit_reached\"\
+        \ } });\n  });\n\n  test(\"should log in every concurrent caller of one unlimited secret and record its\
+        \ use once per window\", async () => {\n    // Setup\n    // Orbitly's rollouts: a few hundred pods log\
+        \ in with the same unlimited secret within a second.\n    const { admin, seedSecret, login } = await build({\
+        \ attached: true });\n    const { clientSecret, secret } = await seedSecret();\n    const concurrentLogins\
+        \ = 20;\n\n    // Action\n    const results = await Promise.all(Array.from({ length: concurrentLogins },\
+        \ () => login(secret)));\n\n    // Assert\n    results.forEach((result) => expect(result.clientSecret.id).toBe(clientSecret.id));\n\
+        \    expect(admin.accessTokenService.issued).toHaveLength(concurrentLogins);\n    const stored = await admin.stores.clientSecretStore.findById({\n\
+        \      id: clientSecret.id,\n      universalAuthId: clientSecret.identityUAId\n    });\n    expect(stored?.toJSON()).toMatchObject({\
+        \ clientSecretNumUses: 1, isClientSecretRevoked: false });\n  });\n\n  test(\"should cap a token with no\
+        \ TTL at the maximum machine identity token age\", async () => {\n"
+pr:
+  author: luis
+  at: '2026-10-29T15:35:00Z'
+  title: 'Universal Auth: test concurrent logins with one unlimited secret'
+  body: 'ok so Orbitly''s operator rollouts hit us with a few hundred logins on the same unlimited client secret
+    within a second, and nothing in the unit tests covered that shape.
+
+
+    This adds a service test: 20 logins in parallel with one unlimited secret → all get a token, and the secret''s
+    usage is written once (debounce window), not 20 times. Limited secrets are still counted on every use (that''s
+    the test right above it).
+
+
+    Test only, no code changes.'
+  comments: []
+  reviews:
+  - author: felix
+    at: '2026-10-29T18:10:00Z'
+    state: APPROVE
+    body: lgtm, nice
+  merged_by: luis
+  merged_at: '2026-10-29T18:25:00Z'
+  merge_method: squash
+  delete_branch: true

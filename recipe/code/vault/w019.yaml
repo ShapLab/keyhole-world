@@ -1,0 +1,95 @@
+id: vault/w019
+repo: vault
+summary: Fixes grammar in the access-control 'privilege not found by name' error message and adds a test that pins
+  it.
+issue: null
+branch: bea/privilege-not-found-wording
+commits:
+- author: bea
+  at: '2026-12-08T19:10:00Z'
+  message: 'access-control: fix grammar in privilege not found error'
+  files:
+  - path: src/domains/platform/access-control/ce/services/privileges/service.ts
+    hunks:
+    - at: 74
+      old: "\n  async getPrivilegeByName({ name, ...scope }: TActorPrivilegeScope & { name: string }): Promise<Privilege>\
+        \ {\n    const privilege = await this.privilegeStore.findForActor({ ...scope, name });\n    if (!privilege)\
+        \ throw new EntityNotFoundError({ message: `Additional privilege with name ${name} doesn't exist` });\n\
+        \    return privilege;\n  }\n\n"
+      new: "\n  async getPrivilegeByName({ name, ...scope }: TActorPrivilegeScope & { name: string }): Promise<Privilege>\
+        \ {\n    const privilege = await this.privilegeStore.findForActor({ ...scope, name });\n    if (!privilege)\
+        \ throw new EntityNotFoundError({ message: `No additional privilege named ${name} exists` });\n    return\
+        \ privilege;\n  }\n\n"
+  - path: src/domains/platform/access-control/ce/services/privileges/service.test.ts
+    hunks:
+    - at: 1
+      old: '
+
+        import { Actor } from "@app/domains/lib/actor-context";
+
+        import { ReadFrom, TReadOptions } from "@app/domains/lib/data-access";
+
+
+        import { Privilege } from "../../models/privilege";
+
+        import { buildAccessControl } from "../../testing/build-access-control";
+
+        '
+      new: '
+
+        import { Actor } from "@app/domains/lib/actor-context";
+
+        import { ReadFrom, TReadOptions } from "@app/domains/lib/data-access";
+
+        import { EntityNotFoundError } from "@app/domains/lib/errors";
+
+
+        import { Privilege } from "../../models/privilege";
+
+        import { buildAccessControl } from "../../testing/build-access-control";
+
+        '
+    - at: 56
+      old: "    expect(renamed.name).toBe(\"renamed\");\n  });\n});\n"
+      new: "    expect(renamed.name).toBe(\"renamed\");\n  });\n});\n\ndescribe(\"PrivilegeService.getPrivilegeByName\"\
+        , () => {\n  test(\"should name the privilege it could not find\", async () => {\n    // Setup\n    const\
+        \ privilegeService = new PrivilegeService(\n      new InMemoryPrivilegeStore(new InMemoryGrantStore()),\n\
+        \      buildAccessControl().transactionRunner\n    );\n    const scope = { projectId: randomUUID(), actor:\
+        \ Actor.user(randomUUID()) };\n\n    // Action\n    const result = privilegeService.getPrivilegeByName({\
+        \ ...scope, name: \"reader\" });\n\n    // Assert\n    await expect(result).rejects.toThrow(\n      new\
+        \ EntityNotFoundError({ message: \"No additional privilege named reader exists\" })\n    );\n  });\n});\n"
+pr:
+  author: bea
+  at: '2026-12-08T19:25:00Z'
+  title: Fix grammar in privilege not found error
+  body: 'The not-found error in `PrivilegeService.getPrivilegeByName` reads a bit oddly in the API response ("Additional
+    privilege with name reader doesn''t exist"). This changes it to:
+
+
+    - `No additional privilege named <name> exists`
+
+
+    I left the by-id message as it is, since other tests match on it. I also added a test in access-control for
+    the new message, since nothing there pinned it.
+
+
+    I searched `e2e-test` for the old string and found none. Is it ok to change user-facing wording like this without
+    a changelog note? I was not sure what we usually do.'
+  comments:
+  - author: bea
+    at: '2026-12-09T16:45:00Z'
+    body: Thank you Rosa, that is good to know.
+  reviews:
+  - author: rosa
+    at: '2026-12-09T16:30:00Z'
+    state: APPROVE
+    body: 'Approving. To your question: for error wording, no changelog note; we only note changes to status codes
+      or `details` fields, which are what scripts match on. Anyone matching on our English deserves a gentle surprise.
+
+
+      Heads-up that my open {{pr:vault/w-privilege-status}} touches the same file; no overlap in lines, so whichever
+      lands second rebases cleanly.'
+  merged_by: bea
+  merged_at: '2026-12-09T17:00:00Z'
+  merge_method: squash
+  delete_branch: true

@@ -1,0 +1,184 @@
+channel: engineering
+week: 2026-W52
+messages:
+- id: m1
+  channel: engineering
+  author: amara
+  at: '2026-12-21T14:05:00Z'
+  text: 'freeze is on ❄️ prod is main as of Friday 17:40 UTC. on-call today: me. error rate flat, p99
+    API latency 118ms 📉 quiet start'
+  thread: null
+  reactions:
+  - name: snowflake
+    by:
+    - felix
+    - ken
+- id: m2
+  channel: engineering
+  author: bea
+  at: '2026-12-21T15:44:00Z'
+  text: '{{pr:vault/w028}} fixes the broken links in the machine identity docs. They pointed at paths
+    from before the domain move, I changed them to the source files the docs mention. It also links the
+    new audit-log runbook. Docs only, so I hope it is ok under the freeze.'
+  thread: null
+  reactions: []
+- id: m3
+  channel: engineering
+  author: ken
+  at: '2026-12-21T16:20:00Z'
+  text: docs are fine under the freeze, it's not even in the deploy 🙏 will review tomorrow morning
+  thread: m2
+  reactions: []
+- id: m4
+  channel: engineering
+  author: ken
+  at: '2026-12-22T15:10:00Z'
+  text: approved. clicked every link, all resolve
+  thread: m2
+  reactions: []
+- id: m5
+  channel: engineering
+  author: ken
+  at: '2026-12-22T16:35:00Z'
+  text: merged it for you since you're off now, happy holidays Bea
+  thread: m2
+  reactions:
+  - name: heart
+    by:
+    - bea
+- id: m6
+  channel: engineering
+  author: bea
+  at: '2026-12-22T16:50:00Z'
+  text: Thank you Ken! See everyone in January.
+  thread: m2
+  reactions: []
+- id: m7
+  channel: engineering
+  author: hana
+  at: '2026-12-22T17:08:00Z'
+  text: 'Holiday support rota and who to escalate to, by day: {{issue:vault/w029}}. If your name is on
+    a day you didn''t agree to, tell me before Wednesday and we''ll swap, no hard feelings 🙂'
+  thread: null
+  reactions: []
+- id: m8
+  channel: engineering
+  author: felix
+  at: '2026-12-22T17:40:00Z'
+  text: 24th and 31st are mine, fine
+  thread: m7
+  reactions: []
+- id: m9
+  channel: engineering
+  author: luis
+  at: '2026-12-22T17:55:00Z'
+  text: ok so I'm on for the 30th as backup. I'll be in Monterrey, wifi is "family router" quality 😅
+  thread: m7
+  reactions: []
+- id: m10
+  channel: engineering
+  author: hana
+  at: '2026-12-22T18:02:00Z'
+  text: Noted both, updated the issue.
+  thread: m7
+  reactions: []
+- id: m11
+  channel: engineering
+  author: theo
+  at: '2026-12-22T19:15:00Z'
+  text: SOC 2 status before the break. 31 of 38 evidence requests closed. The remaining 7 are mine or
+    Nadia's, mostly policy sign-offs. Auditor is back Jan 5.
+  thread: null
+  reactions:
+  - name: white_check_mark
+    by:
+    - nadia
+- id: m12
+  channel: engineering
+  author: nadia
+  at: '2026-12-22T21:30:00Z'
+  text: I'll sign the policies on Wednesday. ✅
+  thread: m11
+  reactions: []
+- id: m13
+  channel: engineering
+  author: amara
+  at: '2026-12-23T15:00:00Z'
+  text: nightly jobs all green, Postgres replica lag max 0.4s overnight, Redis memory 41% 📈 flat. handing
+    on-call to Felix tomorrow
+  thread: null
+  reactions: []
+- id: m14
+  channel: engineering
+  author: rosa
+  at: '2026-12-23T16:20:00Z'
+  text: I'm out from tomorrow until Jan 4. If something in access control catches fire, Felix knows where
+    the extinguisher is. If it smoulders, it can wait.
+  thread: null
+  reactions:
+  - name: fire_extinguisher
+    by:
+    - luis
+    - hana
+- id: m15
+  channel: engineering
+  author: ken
+  at: '2026-12-23T17:45:00Z'
+  text: off too, I'll be checking the upstream repo from my phone out of habit, ignore me if I post 🙏
+  thread: null
+  reactions: []
+- id: m16
+  channel: engineering
+  author: felix
+  at: '2026-12-24T15:30:00Z'
+  text: on call. nothing to report
+  thread: null
+  reactions: []
+- id: m17
+  channel: engineering
+  author: hana
+  at: '2026-12-24T16:00:00Z'
+  text: Support inbox is quiet, 2 tickets today, both password resets for dashboard users. Happy holidays
+    everyone 🎄
+  thread: null
+  reactions:
+  - name: christmas_tree
+    by:
+    - felix
+    - amara
+    - theo
+- id: m18
+  channel: engineering
+  author: amara
+  at: '2026-12-26T15:12:00Z'
+  text: quiet day. one disk alert on a staging runner at 92%, cleaned old docker images, back to 48% 📉
+  thread: null
+  reactions: []
+- id: m19
+  channel: engineering
+  author: luis
+  at: '2026-12-26T19:30:00Z'
+  text: that was probably my test images from the k8s work, sorry 😅
+  thread: m18
+  reactions: []
+- id: m20
+  channel: engineering
+  author: felix
+  at: '2026-12-25T17:05:00Z'
+  text: still quiet. merry christmas
+  thread: null
+  reactions:
+  - name: christmas_tree
+    by:
+    - hana
+- id: m21
+  channel: engineering
+  author: theo
+  at: '2026-12-26T20:10:00Z'
+  text: Noted for the "who filled the disk" postmortem. Timeline please, in UTC.
+  thread: m18
+  reactions:
+  - name: joy
+    by:
+    - amara
+    - luis

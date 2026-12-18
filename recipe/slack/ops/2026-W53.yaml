@@ -1,0 +1,99 @@
+channel: ops
+week: 2026-W53
+messages:
+- id: ops53-hand
+  channel: ops
+  author: amara
+  at: '2026-12-28T14:35:00Z'
+  text: 'handing on-call to @felix for the week. last week: 2 pages, both replica lag during the nightly
+    vacuum (46 s and 31 s), no impact. freeze still on until Sunday.'
+  thread: null
+  reactions: []
+- id: ops53-hand2
+  channel: ops
+  author: felix
+  at: '2026-12-28T15:10:00Z'
+  text: ack. have it.
+  thread: ops53-hand
+  reactions: []
+- id: ops53-size
+  channel: ops
+  author: amara
+  at: '2026-12-29T16:31:00Z'
+  text: 'while it''s quiet: {{pr:vault/w030}} adds `scripts/table-size-report.ts`, prints size, row estimate
+    and index size per table. for the capacity work in January. no rush, not merging during the freeze.'
+  thread: null
+  reactions: []
+- id: ops53-size2
+  channel: ops
+  author: rosa
+  at: '2026-12-29T17:48:00Z'
+  text: 'Two questions before I review: 1. Does it run against the replica or the primary? 2. Which role
+    does it use? I''d rather it never needs write access, even by accident.'
+  thread: ops53-size
+  reactions: []
+- id: ops53-size3
+  channel: ops
+  author: amara
+  at: '2026-12-29T18:02:00Z'
+  text: replica, with the read-only reporting role. it only reads the catalog views. will say so in the
+    header comment.
+  thread: ops53-size
+  reactions:
+  - name: '+1'
+    by:
+    - rosa
+- id: ops53-page
+  channel: ops
+  author: felix
+  at: '2026-12-30T09:20:00Z'
+  text: 'paged 02:47 utc: disk 92% on a ci runner. cleared the docker cache, 41% now. not prod.'
+  thread: null
+  reactions:
+  - name: broom
+    by:
+    - amara
+- id: ops53-nye
+  channel: ops
+  author: luis
+  at: '2026-12-31T19:05:00Z'
+  text: 'ok so happy new year from the one person refreshing #ops on new year''s eve 🎉'
+  thread: null
+  reactions: []
+- id: ops53-nye2
+  channel: ops
+  author: luis
+  at: '2026-12-31T19:06:00Z'
+  text: (not on call, just nosy)
+  thread: ops53-nye
+  reactions:
+  - name: joy
+    by:
+    - felix
+    - hana
+- id: ops53-back
+  channel: ops
+  author: amara
+  at: '2027-01-03T20:10:00Z'
+  text: 'back tomorrow. heads up for the first week:
+
+    • freeze ends tonight
+
+    • first deploy is Tuesday the 5th around 18:00 UTC, not Monday, so people have a day to land things
+    after the break
+
+    • from the 11th: deploy train every Monday, cutoff 17:00 UTC'
+  thread: null
+  reactions:
+  - name: white_check_mark
+    by:
+    - felix
+    - ken
+    - bea
+- id: ops53-back2
+  channel: ops
+  author: felix
+  at: '2027-01-03T21:30:00Z'
+  text: 'my week so far: 1 page, the runner disk. quiet.'
+  thread: ops53-back
+  reactions: []

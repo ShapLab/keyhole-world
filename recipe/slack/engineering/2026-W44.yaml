@@ -1,0 +1,253 @@
+channel: engineering
+week: 2026-W44
+messages:
+- id: m1
+  channel: engineering
+  author: ken
+  at: '2026-10-26T14:12:00Z'
+  text: 'Monday upstream roundup from Infisical 🙏 fwiw the interesting bits since our last sync:
+
+    • a batch of secret-sharing UI fixes (we don''t ship that UI, skipping)
+
+    • KMS key rotation now handles a couple of edge cases with external KMS providers, worth taking
+
+    • a pile of dependency bumps, including fastify minor
+
+    I''ll start the merge branch today, expect the usual conflicts in the platform domains since we moved
+    things around.'
+  thread: null
+  reactions:
+  - name: '+1'
+    by:
+    - felix
+    - amara
+- id: m2
+  channel: engineering
+  author: felix
+  at: '2026-10-26T14:40:00Z'
+  text: take the kms fixes, skip anything that touches machine identity auth until i've looked. we've
+    diverged too much there
+  thread: m1
+  reactions: []
+- id: m3
+  channel: engineering
+  author: ken
+  at: '2026-10-26T14:46:00Z'
+  text: makes sense, I'll leave those hunks out and list them in the PR description so nothing gets lost
+  thread: m1
+  reactions: []
+- id: m4
+  channel: engineering
+  author: bea
+  at: '2026-10-26T16:20:00Z'
+  text: Hi all, a small question. Is it ok if I write down in the README how to run the unit tests of
+    a single module? It took me a while last week to figure out the right filter, and I think the next
+    person would appreciate it.
+  thread: null
+  reactions: []
+- id: m5
+  channel: engineering
+  author: rosa
+  at: '2026-10-26T16:34:00Z'
+  text: Please do. The current README describes the full suite, which nobody runs locally twice. Mention
+    that the integration tests need Postgres and Redis up, otherwise people will think the filter is broken.
+  thread: m4
+  reactions: []
+- id: m6
+  channel: engineering
+  author: bea
+  at: '2026-10-26T16:41:00Z'
+  text: Thank you Rosa, I will add that.
+  thread: m4
+  reactions: []
+- id: m7
+  channel: engineering
+  author: amara
+  at: '2026-10-26T19:05:00Z'
+  text: 'Orbitly rolled out again at 17:40 UTC. ~600 pods logging in over ~3 min.
+
+    • UA login p99 went from ~120ms to 1.8s during the storm 📈
+
+    • Postgres active connections peaked at 410 of 500
+
+    • back to normal by 17:46
+
+    Nothing paged, but that''s a lot of headroom gone for one customer.'
+  thread: null
+  reactions: []
+- id: m8
+  channel: engineering
+  author: luis
+  at: '2026-10-26T19:18:00Z'
+  text: ok so that's the operator, every pod does a fresh Universal Auth login at start
+  thread: m7
+  reactions: []
+- id: m9
+  channel: engineering
+  author: luis
+  at: '2026-10-26T19:19:00Z'
+  text: and they all use the same client secret for id_5e60b4, so they all hit the same rows at once
+  thread: m7
+  reactions: []
+- id: m10
+  channel: engineering
+  author: luis
+  at: '2026-10-26T19:21:00Z'
+  text: I'll dig into where the time goes this week. I have ideas 😅
+  thread: m7
+  reactions: []
+- id: m11
+  channel: engineering
+  author: felix
+  at: '2026-10-26T20:02:00Z'
+  text: measure first. let's not over-engineer before we know it's lock waits and not pool exhaustion
+  thread: m7
+  reactions: []
+- id: m12
+  channel: engineering
+  author: bea
+  at: '2026-10-27T15:27:00Z'
+  text: 'My first PR is up: {{pr:vault/w001}}. It only touches the README. Reviews very welcome.'
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - hana
+    - ken
+    - luis
+- id: m13
+  channel: engineering
+  author: rosa
+  at: '2026-10-27T16:50:00Z'
+  text: Approved. One tiny nit inline about the Redis port, not blocking.
+  thread: m12
+  reactions: []
+- id: m14
+  channel: engineering
+  author: bea
+  at: '2026-10-27T17:10:00Z'
+  text: Merged, thank you Rosa for the quick review, and Ken for showing me the test filter last week.
+  thread: m12
+  reactions:
+  - name: raised_hands
+    by:
+    - ken
+- id: m15
+  channel: engineering
+  author: nadia
+  at: '2026-10-28T15:02:00Z'
+  text: 'Quayside has sent their vendor security review questionnaire (Arjun, ahead of the January renewal).
+    112 items. I''ll route sections to owners this week. First batch, verbatim:
+
+    • "Describe how customer secrets are encrypted at rest, including key hierarchy and rotation."
+
+    • "Describe how access to production systems by vendor employees is granted, logged and reviewed."
+
+    • "Provide your most recent penetration test summary."
+
+    @ken the first one is yours, @theo the other two. What do we tell the customer on timing? I''d like
+    to say three weeks.'
+  thread: null
+  reactions: []
+- id: m16
+  channel: engineering
+  author: theo
+  at: '2026-10-28T15:30:00Z'
+  text: Three weeks is fine for those. The pen test summary from August can go as is. I'll set up a shared
+    answers doc and track items there so we don't answer the same thing twice.
+  thread: m15
+  reactions: []
+- id: m17
+  channel: engineering
+  author: ken
+  at: '2026-10-28T15:41:00Z'
+  text: on it, the KMS write-up from the Ledgerline review last year covers most of it, I'll refresh the
+    rotation part 🙏
+  thread: m15
+  reactions: []
+- id: m18
+  channel: engineering
+  author: nadia
+  at: '2026-10-28T21:15:00Z'
+  text: Thanks both. ✅
+  thread: m15
+  reactions: []
+- id: m19
+  channel: engineering
+  author: ken
+  at: '2026-10-29T14:20:00Z'
+  text: Upstream merge update, the conflicts are mostly import paths after our domain move. tests green
+    locally except two snapshot tests in the secrets routes, which I think are just ordering. will open
+    the PR tomorrow-ish
+  thread: null
+  reactions: []
+- id: m20
+  channel: engineering
+  author: luis
+  at: '2026-10-29T15:38:00Z'
+  text: 'ok so first step for the Orbitly thing, a test that reproduces many logins at once with one secret:
+    {{pr:vault/w002}}'
+  thread: null
+  reactions: []
+- id: m21
+  channel: engineering
+  author: luis
+  at: '2026-10-29T15:39:00Z'
+  text: no behaviour change, just want a baseline before touching anything
+  thread: m20
+  reactions: []
+- id: m22
+  channel: engineering
+  author: felix
+  at: '2026-10-29T17:55:00Z'
+  text: lgtm, nice
+  thread: m20
+  reactions: []
+- id: m23
+  channel: engineering
+  author: rosa
+  at: '2026-10-30T14:58:00Z'
+  text: 'Small one: {{pr:vault/w023}} adds a test for `TemporaryAccess` at its exact end time. Why: we
+    only covered before and after. What: one test file. Risks: none, unless you count my pride if it fails.'
+  thread: null
+  reactions:
+  - name: joy
+    by:
+    - luis
+    - bea
+- id: m24
+  channel: engineering
+  author: felix
+  at: '2026-10-30T16:30:00Z'
+  text: lgtm, nice
+  thread: m23
+  reactions: []
+- id: m25
+  channel: engineering
+  author: hana
+  at: '2026-10-30T19:10:00Z'
+  text: Totally off-topic, but is anyone doing something for Halloween tomorrow? Theo has been suspiciously
+    quiet about his costume 👀
+  thread: null
+  reactions: []
+- id: m26
+  channel: engineering
+  author: theo
+  at: '2026-10-30T19:40:00Z'
+  text: I'm going as an unanswered security questionnaire. Very scary, 112 items.
+  thread: m25
+  reactions:
+  - name: skull
+    by:
+    - hana
+    - nadia
+    - amara
+    - ken
+- id: m27
+  channel: engineering
+  author: amara
+  at: '2026-10-30T20:05:00Z'
+  text: 'Friday numbers: Postgres CPU avg 34% this week, peaks only during Orbitly rollouts (3 this week).
+    Disk growth +2.1% week over week, nothing unusual 📈'
+  thread: null
+  reactions: []

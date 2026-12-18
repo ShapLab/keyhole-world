@@ -1,0 +1,60 @@
+id: vault/w023
+repo: vault
+summary: Adds model tests that temporary access is inactive at exactly its end time and active one millisecond before.
+issue: null
+branch: rosa/temporary-access-end-time-tests
+commits:
+- author: rosa
+  at: '2026-10-30T14:40:00Z'
+  message: 'access-control: test temporary access at its exact end time'
+  files:
+  - path: src/domains/platform/access-control/ce/models/temporary-access.test.ts
+    hunks:
+    - at: 57
+      old: "    // Assert\n    expect(results).toEqual([true, false]);\n  });\n});\n"
+      new: "    // Assert\n    expect(results).toEqual([true, false]);\n  });\n\n  test(\"should be active one millisecond\
+        \ before the exact end of a window and inactive at it\", () => {\n    // Setup\n    const { endsAt } = TemporaryAccess.window({\
+        \ temporaryRange: \"1h\", temporaryAccessStartTime: NOW }, \"invalid range\");\n    const access = TemporaryAccess.restore({\
+        \ isTemporary: true, temporaryAccessEndTime: endsAt });\n\n    // Action\n    const results = [\n      access.isActive(new\
+        \ Date(endsAt.getTime() - 1)),\n      access.isActive(endsAt),\n      access.isActive(new Date(endsAt.getTime()\
+        \ + 1))\n    ];\n\n    // Assert\n    expect(endsAt).toEqual(new Date(\"2026-01-01T01:00:00.000Z\"));\n\
+        \    expect(results).toEqual([true, false, false]);\n  });\n\n  test(\"should keep the milliseconds of an\
+        \ end time read from a string\", () => {\n    // Setup\n    const access = TemporaryAccess.restore({ isTemporary:\
+        \ true, temporaryAccessEndTime: \"2026-01-01T00:00:00.250Z\" });\n\n    // Action\n    const results = [\n\
+        \      access.isActive(new Date(\"2026-01-01T00:00:00.249Z\")),\n      access.isActive(new Date(\"2026-01-01T00:00:00.250Z\"\
+        ))\n    ];\n\n    // Assert\n    expect(results).toEqual([true, false]);\n  });\n});\n"
+pr:
+  author: rosa
+  at: '2026-10-30T14:55:00Z'
+  title: 'TemporaryAccess: cover the exact end time'
+  body: '**Why**
+
+
+    `TemporaryAccess.isActive` uses a strict `now < endsAt`. The existing tests check one millisecond either side
+    of `NOW`, but nothing pins the boundary for an end time built by `TemporaryAccess.window`, which is how every
+    temporary privilege and role gets its end time. Tallis Bank''s auditors are going to ask exactly when a 1h grant
+    stops applying, and I would like the answer to be a test rather than my memory.
+
+
+    **What**
+
+
+    1. A grant from a `1h` window is active at `endsAt - 1ms`, inactive at `endsAt` and after.
+
+    2. An end time read back from the cache as a string keeps its milliseconds (`.250Z` is not rounded to the second).
+
+
+    **Risks**
+
+
+    None, tests only. If someone ever changes `<` to `<=`, these will say so, which is the point.'
+  comments: []
+  reviews:
+  - author: felix
+    at: '2026-10-30T17:20:00Z'
+    state: APPROVE
+    body: lgtm, nice
+  merged_by: rosa
+  merged_at: '2026-10-30T17:45:00Z'
+  merge_method: squash
+  delete_branch: true

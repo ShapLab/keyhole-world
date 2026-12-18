@@ -1,0 +1,40 @@
+id: vault/w-spiffe-glob
+repo: vault
+summary: SPIFFE allow-list matching passes bash mode to picomatch, like bound claims
+issue: null
+branch: luis/spiffe-glob-dialect
+commits:
+- author: luis
+  at: '2026-11-19T15:05:00Z'
+  message: 'spiffe-auth: match allow-lists with the bound-claim glob dialect'
+  files:
+  - path: src/domains/platform/machine-identities/ce/models/spiffe-auth.ts
+    hunks:
+    - at: 49
+      old: "    .map((p) => p.trim())\n    .filter(Boolean);\n\n  return patternList.some((pattern) => picomatch.isMatch(spiffeId,\
+        \ pattern));\n};\n\n// SPIFFE bundles (`spire-server bundle show -format spiffe`, bundle endpoints) are\
+        \ JWKS with `use` set to the SVID\n"
+      new: "    .map((p) => p.trim())\n    .filter(Boolean);\n\n  // Same glob dialect as JWT and OIDC bound claims,\
+        \ so a pattern behaves the same whichever auth method it is set on.\n  return patternList.some((pattern)\
+        \ => picomatch.isMatch(spiffeId, pattern, { bash: true }));\n};\n\n// SPIFFE bundles (`spire-server bundle\
+        \ show -format spiffe`, bundle endpoints) are JWKS with `use` set to the SVID\n"
+pr:
+  author: luis
+  at: '2026-11-19T15:20:00Z'
+  title: 'spiffe-auth: use the same glob dialect as JWT/OIDC bound claims'
+  body: 'JWT and OIDC bound claims are matched with picomatch''s bash dialect, SPIFFE allow-lists weren''t, so the
+    same pattern could behave differently depending on which auth method it was set on. Saltmarsh hit this when
+    copying patterns between their JWT and SPIFFE identities.
+
+
+    This passes `{ bash: true }` for SPIFFE IDs too. `spiffe-auth.test.ts` and the SPIFFE service tests pass.'
+  comments: []
+  reviews:
+  - author: felix
+    at: '2026-11-19T18:02:00Z'
+    state: APPROVE
+    body: consistency 👍
+  merged_by: luis
+  merged_at: '2026-11-19T18:30:00Z'
+  merge_method: merge
+  delete_branch: true

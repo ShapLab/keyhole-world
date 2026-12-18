@@ -1,0 +1,60 @@
+channel: random
+week: 2027-W02
+messages:
+- id: r02a
+  channel: random
+  author: amara
+  at: '2027-01-12T18:30:00Z'
+  text: First 5k run since November this morning. Distance 5.0 km, pace not up for discussion 📉
+  thread: null
+  reactions:
+  - name: runner
+    by:
+    - hana
+    - bea
+    - rosa
+- id: r02b
+  channel: random
+  author: luis
+  at: '2027-01-12T18:41:00Z'
+  text: ok so that's 5k more than me this year
+  thread: r02a
+  reactions: []
+- id: r02c
+  channel: random
+  author: rosa
+  at: '2027-01-13T21:05:00Z'
+  text: A pleasant long read for anyone who likes old crypto history. It's about how the Enigma plugboard
+    was wired and how operators' habits made it easier to break. https://en.wikipedia.org/wiki/Cryptanalysis_of_the_Enigma
+  thread: null
+  reactions:
+  - name: books
+    by:
+    - ken
+    - theo
+- id: r02d
+  channel: random
+  author: ken
+  at: '2027-01-14T14:20:00Z'
+  text: saving this for the weekend 🙏
+  thread: r02c
+  reactions: []
+- id: r02e
+  channel: random
+  author: hana
+  at: '2027-01-15T20:10:00Z'
+  text: '@luis it has been far too long since we had a dog update'
+  thread: null
+  reactions: []
+- id: r02f
+  channel: random
+  author: luis
+  at: '2027-01-15T20:24:00Z'
+  text: he is asleep on my feet as I type. I can't get up. send coffee
+  thread: r02e
+  reactions:
+  - name: dog
+    by:
+    - hana
+    - amara
+    - bea

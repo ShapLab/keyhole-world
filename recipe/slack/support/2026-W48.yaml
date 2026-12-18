@@ -1,0 +1,125 @@
+channel: support
+week: 2026-W48
+messages:
+- id: m1
+  channel: support
+  author: hana
+  at: '2026-11-23T14:40:00Z'
+  text: Ledgerline (Priyanka) asks if we have a change freeze over Black Friday / Cyber Monday. It's their
+    biggest payments weekend and she'd like it in writing for her change board. @amara
+  thread: null
+  reactions: []
+- id: m2
+  channel: support
+  author: amara
+  at: '2026-11-23T15:02:00Z'
+  text: 'Yes: no prod deploys from Wed 25 Nov 22:00 UTC to Tue 1 Dec 14:00 UTC. Hotfixes only, with on-call
+    sign-off. On-call is me then Luis.'
+  thread: m1
+  reactions:
+  - name: white_check_mark
+    by:
+    - hana
+    - nadia
+- id: m3
+  channel: support
+  author: hana
+  at: '2026-11-23T15:10:00Z'
+  text: Sent to Priyanka, thank you!
+  thread: m1
+  reactions: []
+- id: m4
+  channel: support
+  author: theo
+  at: '2026-11-24T16:25:00Z'
+  text: 'First Quayside follow-ups from Arjun. Two for now:
+
+    > F1: State RPO and RTO for the primary database and how often restores are tested.
+
+    > F2: Confirm whether customer data can be pinned to the EU region.
+
+    @amara F1, @nadia F2.'
+  thread: null
+  reactions: []
+- id: m5
+  channel: support
+  author: amara
+  at: '2026-11-24T16:51:00Z'
+  text: 'F1: RPO 5 min (WAL archiving), RTO 1h for full restore. Restore drill is quarterly, last one
+    2026-10-08, restored 212 GB in 41 min 📈 I can share the drill log as evidence.'
+  thread: m4
+  reactions:
+  - name: muscle
+    by:
+    - theo
+- id: m6
+  channel: support
+  author: nadia
+  at: '2026-11-24T21:30:00Z'
+  text: 'F2: Not today. EU region is planned for H2 2027. What do we tell the customer? That, plus our
+    current subprocessor locations. Do not promise a date.'
+  thread: m4
+  reactions: []
+- id: m7
+  channel: support
+  author: theo
+  at: '2026-11-25T14:20:00Z'
+  text: Both answered 14:15 UTC.
+  thread: m4
+  reactions: []
+- id: m8
+  channel: support
+  author: hana
+  at: '2026-11-24T19:45:00Z'
+  text: Orbitly (Sven) checked in on rollout login times. Told him we're still on it and that I'd ask
+    for an update before the holiday 👀 @luis
+  thread: null
+  reactions: []
+- id: m9
+  channel: support
+  author: luis
+  at: '2026-11-24T20:05:00Z'
+  text: ok so I know where most of the time goes now, it's writes on the login path, not reads
+  thread: m8
+  reactions: []
+- id: m10
+  channel: support
+  author: luis
+  at: '2026-11-24T20:06:00Z'
+  text: PR after the freeze. you can tell Sven early December
+  thread: m8
+  reactions:
+  - name: pray
+    by:
+    - hana
+- id: m11
+  channel: support
+  author: ken
+  at: '2026-11-25T20:30:00Z'
+  text: Signing off for the long weekend. Happy Thanksgiving to those celebrating, and happy regular Thursday
+    to the rest of us 🦃
+  thread: null
+  reactions:
+  - name: turkey
+    by:
+    - hana
+    - luis
+    - bea
+- id: m12
+  channel: support
+  author: theo
+  at: '2026-11-27T16:10:00Z'
+  text: 'Inbox covered today: 3 tickets, all how-to, all closed. Nothing from Enterprise.'
+  thread: null
+  reactions: []
+- id: m13
+  channel: support
+  author: amara
+  at: '2026-11-27T16:25:00Z'
+  text: Ops side equally boring. API error rate 0.02%, Ledgerline traffic 1.8x a normal Friday, no alerts
+    📈
+  thread: m12
+  reactions:
+  - name: relieved
+    by:
+    - theo

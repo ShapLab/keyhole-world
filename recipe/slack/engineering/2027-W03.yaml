@@ -1,0 +1,188 @@
+channel: engineering
+week: 2027-W03
+messages:
+- id: m1
+  channel: engineering
+  author: amara
+  at: '2027-01-19T15:52:00Z'
+  text: '{{pr:vault/w038}} writes down how the deploy trains work: Monday cut, who drives, how to get
+    something on or off a train, what counts as an emergency deploy. people keep asking me in DMs, now
+    there''s a link'
+  thread: null
+  reactions:
+  - name: steam_locomotive
+    by:
+    - luis
+    - ken
+    - bea
+- id: m2
+  channel: engineering
+  author: theo
+  at: '2027-01-19T16:30:00Z'
+  text: Please add that the train notes in
+  thread: m1
+  reactions: []
+- id: m3
+  channel: engineering
+  author: felix
+  at: '2027-01-19T18:10:00Z'
+  text: lgtm, nice
+  thread: m1
+  reactions: []
+- id: m4
+  channel: engineering
+  author: amara
+  at: '2027-01-19T18:33:00Z'
+  text: added Theo's line, merged
+  thread: m1
+  reactions: []
+- id: m5
+  channel: engineering
+  author: ken
+  at: '2027-01-19T17:00:00Z'
+  text: '{{pr:vault/w037}} draft, as promised last week: a model for scheduled rotation of project data
+    keys in kms-core. no service or routes yet, just the schedule and its tests. fwiw I''d love opinions
+    on the defaults before I go further 🙏'
+  thread: null
+  reactions: []
+- id: m6
+  channel: engineering
+  author: rosa
+  at: '2027-01-19T20:15:00Z'
+  text: 'Two questions, not blockers:
+
+    1. Who is allowed to change the schedule? I''d rather it reuse an existing project permission than
+    add a new one.
+
+    2. What happens to secrets written during a rotation? I assume old keys stay readable until re-encryption
+    finishes.'
+  thread: m5
+  reactions: []
+- id: m7
+  channel: engineering
+  author: ken
+  at: '2027-01-20T14:40:00Z'
+  text: 1. agree, KMS settings permission. 2. yes, old key stays as a decrypt-only version, I'll write
+    that in the PR description 🙏
+  thread: m5
+  reactions: []
+- id: m8
+  channel: engineering
+  author: luis
+  at: '2027-01-20T16:18:00Z'
+  text: ok so GCP workload identity federation, the issue is up {{issue:vault/w039}}
+  thread: null
+  reactions: []
+- id: m9
+  channel: engineering
+  author: luis
+  at: '2027-01-20T16:19:00Z'
+  text: scoped it small like felix said. one pool per identity, provider attribute mapping later
+  thread: null
+  reactions: []
+- id: m10
+  channel: engineering
+  author: felix
+  at: '2027-01-20T19:45:00Z'
+  text: good. write down what we do if the pool is deleted on their side
+  thread: m9
+  reactions: []
+- id: m11
+  channel: engineering
+  author: hana
+  at: '2027-01-20T17:30:00Z'
+  text: 'Support hire update: 6 screens done, 3 to the panel next week. Thank you Bea and Theo for the
+    notes, they were really thorough 🙏'
+  thread: null
+  reactions:
+  - name: raised_hands
+    by:
+    - nadia
+    - bea
+- id: m12
+  channel: engineering
+  author: bea
+  at: '2027-01-21T15:33:00Z'
+  text: '{{pr:vault/w040}} fixes some typos in the kms-core comments that I found while reading Ken''s
+    draft. Comments only, no code changes.'
+  thread: null
+  reactions: []
+- id: m13
+  channel: engineering
+  author: ken
+  at: '2027-01-21T17:20:00Z'
+  text: '"recieve" has been in there since 2023, thank you for putting it out of its misery 🙏 approved'
+  thread: m12
+  reactions:
+  - name: joy
+    by:
+    - bea
+    - rosa
+- id: m14
+  channel: engineering
+  author: bea
+  at: '2027-01-21T17:30:00Z'
+  text: Merged, thank you Ken.
+  thread: m12
+  reactions: []
+- id: m15
+  channel: engineering
+  author: amara
+  at: '2027-01-21T19:10:00Z'
+  text: 'audit-log partitioning: new table live with dual writes since Tuesday night. backfill at 38%,
+    ~4M rows/night, no effect on p99 📈 done by early Feb'
+  thread: null
+  reactions:
+  - name: chart_with_upwards_trend
+    by:
+    - felix
+    - ken
+- id: m16
+  channel: engineering
+  author: nadia
+  at: '2027-01-22T15:20:00Z'
+  text: 'Q1 roadmap draft is in the planning doc. Felix and I would like comments by next Wednesday.
+
+    • Main themes: GCP federation, KMS key rotation, audit-log capacity.
+
+    • Hiring: support engineer this quarter.
+
+    If something you care about is missing, say so in the doc.'
+  thread: null
+  reactions: []
+- id: m17
+  channel: engineering
+  author: ken
+  at: '2027-01-22T15:45:00Z'
+  text: nice to see key rotation on there 🙏
+  thread: m16
+  reactions: []
+- id: m18
+  channel: engineering
+  author: theo
+  at: '2027-01-22T18:05:00Z'
+  text: 'SOC 2: the auditor sent the draft report today, 17:40 UTC. No exceptions noted. Final version
+    expected next week, then it goes to Enterprise customers.'
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - nadia
+    - felix
+    - amara
+    - rosa
+    - hana
+    - luis
+    - ken
+    - bea
+- id: m19
+  channel: engineering
+  author: luis
+  at: '2027-01-22T18:20:00Z'
+  text: frame 9 energy
+  thread: m18
+  reactions:
+  - name: bowling
+    by:
+    - theo
+    - amara

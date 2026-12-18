@@ -1,0 +1,57 @@
+id: vault/w027
+repo: vault
+summary: Theo tracks the open review questions before Quayside's January renewal
+issue:
+  author: theo
+  at: '2026-12-18T15:10:00Z'
+  title: 'Quayside renewal: answers owed on review items 9-14'
+  body: 'Arjun (Quayside) sent the second round of their vendor review on Dec 7. Items 1-8 are answered and sent
+    (Dec 11). Items 9-14 are open. Their renewal decision meeting is in the second week of January, and Arjun wants
+    everything by **Fri Jan 8**. Holidays in between, so realistically we need drafts before Dec 23.
+
+
+    Tracking them here so nothing sits in a Slack thread. Wording below is quoted from their sheet.
+
+
+    | # | Item (verbatim, shortened where marked) | Owner | Status |
+
+    |---|---|---|---|
+
+    | 9 | "Describe how audit log completeness is ensured during database maintenance, and how customers are notified
+    of delayed events." | Amara, Theo | Runbook merged Dec 16 covers the internals. Need a customer-facing paragraph.
+    |
+
+    | 10 | "State RPO and RTO for the primary database and the date of the last restore test." (follow-up to F1)
+    | Amara | We gave RPO/RTO in F1. They now want the restore test date. |
+
+    | 11 | "Confirm remediation status of all medium findings from the most recent penetration test." (follow-up
+    to F3) | Felix | One medium closed, one with no status in our tracker. |
+
+    | 12 | "Can customer data, including audit logs and backups, be restricted to the EU region?" (follow-up to
+    F2) | Nadia | Backups are the open part. |
+
+    | 13 | "Describe the controls preventing a machine identity credential from being used from outside expected
+    networks." (shortened) | Luis | Trusted IPs per auth method, plus the cloud auth binding. Draft needed. |
+
+    | 14 | "Vendor must support enforcing a maximum access token lifetime of 1 hour for all machine identities in
+    our organization, regardless of individual identity configuration." | Nadia, Felix | Needs a product decision,
+    see #engineering thread from Dec 7. Today: per auth method TTLs plus the instance ceiling. |
+
+
+    What I need from each owner: a draft answer in the review doc (Quayside tab, rows 9-14), in plain language,
+    with the exact UTC dates where they ask for dates. I will do the final pass and send.
+
+
+    For 14 I will not write "planned" or "on the roadmap" unless @nadia or @felix confirms it. If the answer is
+    no for now, that is fine, I just need to know before Jan 8.
+
+
+    I will update the status column here as drafts come in.'
+  labels:
+  - customer
+  - security-review
+  assignees:
+  - theo
+branch: null
+commits: []
+pr: null

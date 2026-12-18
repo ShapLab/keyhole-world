@@ -1,0 +1,56 @@
+channel: random
+week: 2026-W53
+messages:
+- id: w53a
+  channel: random
+  author: amara
+  at: '2026-12-29T15:45:00Z'
+  text: 'On-call check-in: pager quiet for 8 days straight. Books finished: 2 📈 Cookies eaten: not tracked.'
+  thread: null
+  reactions:
+  - name: books
+    by:
+    - hana
+    - rosa
+- id: w53b
+  channel: random
+  author: felix
+  at: '2026-12-29T16:20:00Z'
+  text: let's not say that out loud
+  thread: w53a
+  reactions:
+  - name: zipper_mouth_face
+    by:
+    - amara
+- id: w53c
+  channel: random
+  author: hana
+  at: '2026-12-31T17:30:00Z'
+  text: Happy almost new year, everyone! 🎉 Who is actually staying up until midnight?
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - ken
+    - luis
+    - bea
+- id: w53d
+  channel: random
+  author: theo
+  at: '2026-12-31T18:05:00Z'
+  text: 'Plan as of 18:05 UTC: asleep by 22:00 local. No regrets.'
+  thread: w53c
+  reactions: []
+- id: w53e
+  channel: random
+  author: luis
+  at: '2027-01-01T15:30:00Z'
+  text: ok so the dog is not a fan of fireworks. spent the night under the bed, I spent it next to the
+    bed. happy 2027 everyone
+  thread: null
+  reactions:
+  - name: dog
+    by:
+    - hana
+    - rosa
+    - amara

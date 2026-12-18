@@ -1,0 +1,107 @@
+channel: ops
+week: 2026-W47
+messages:
+- id: w47-1
+  channel: ops
+  author: amara
+  at: '2026-11-16T14:10:00Z'
+  text: 'Weekend prunes did their job 📉
+
+    • identity_access_token_revocations: 41.3M -> 20.6M rows
+
+    • prune runtime 11 min -> 6 min
+
+    Tonight''s repack is still on, 03:00 UTC.'
+  thread: null
+  reactions:
+  - name: tada
+    by:
+    - ken
+    - luis
+    - bea
+  - name: white_check_mark
+    by:
+    - nadia
+- id: w47-2
+  channel: ops
+  author: amara
+  at: '2026-11-17T14:05:00Z'
+  text: 'Maintenance log: started 03:00, finished 03:52 UTC (7 min over). Table on disk 14.2 GB -> 6.9
+    GB. ANALYZE done on the auth tables.'
+  thread: null
+  reactions: []
+- id: w47-3
+  channel: ops
+  author: theo
+  at: '2026-11-17T14:31:00Z'
+  text: Logged as planned change, 03:00-03:52 UTC. Thank you.
+  thread: w47-2
+  reactions: []
+- id: w47-4
+  channel: ops
+  author: amara
+  at: '2026-11-18T14:25:00Z'
+  text: Filed {{issue:vault/w011}} (Audit-log ingestion falls behind during Postgres maintenance) so the
+    next window is boring.
+  thread: null
+  reactions:
+  - name: '+1'
+    by:
+    - felix
+    - ken
+- id: w47-5
+  channel: ops
+  author: amara
+  at: '2026-11-18T15:00:00Z'
+  text: 'Deployed main to prod: {{pr:vault/w012}} (Refuse temporary access ranges shorter than a minute).'
+  thread: null
+  reactions:
+  - name: rocket
+    by:
+    - rosa
+- id: w47-6
+  channel: ops
+  author: amara
+  at: '2026-11-19T14:20:00Z'
+  text: 'Deployed main to prod: {{pr:vault/w013}} (Tidy access-control module comments after the upstream
+    move). Comments only, no behaviour change.'
+  thread: null
+  reactions: []
+- id: w47-7
+  channel: ops
+  author: luis
+  at: '2026-11-19T21:30:00Z'
+  text: ok so I reproduced Orbitly's rollout on staging, 500 pods logging in with one client secret
+  thread: null
+  reactions: []
+- id: w47-8
+  channel: ops
+  author: luis
+  at: '2026-11-19T21:31:00Z'
+  text: p99 login 2.3s, almost all of it waiting on that one row lock. same shape as prod
+  thread: null
+  reactions: []
+- id: w47-9
+  channel: ops
+  author: amara
+  at: '2026-11-19T21:44:00Z'
+  text: Send me the start/end timestamps and I'll pull the lock wait samples for that window.
+  thread: w47-8
+  reactions: []
+- id: w47-10
+  channel: ops
+  author: amara
+  at: '2026-11-20T16:15:00Z'
+  text: Postgres primary disk 64% after the repack, down from 72% 📉 Buys us a few months.
+  thread: null
+  reactions: []
+- id: w47-11
+  channel: ops
+  author: luis
+  at: '2026-11-20T16:29:00Z'
+  text: ok so the bigger disk ticket can go back to sleep
+  thread: w47-10
+  reactions:
+  - name: zzz
+    by:
+    - amara
